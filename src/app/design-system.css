@@ -1,0 +1,1925 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Design system "premium" (proposta) — tokens e componentes com prefixo ds-.
+
+   Os tokens usam light-dark(): cada cor tem o valor claro e o escuro numa só
+   declaração e resolve-se pelo color-scheme do elemento onde é usada. Valem
+   na app inteira (:root, color-scheme: light dark); as variáveis antigas
+   --color-* de globals.css apontam para estes tokens.
+
+   Nos ecrãs nunca se usa uma cor em hex solta: só var(--ds-…).
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* :root e .ds-scope: tokens e color-scheme, sem pintar fundo. .ds-scope marca
+   os ecrãs já migrados (as regras de componente abaixo são só para eles).
+   .ds-root (página /design): o mesmo + fundo e fonte. */
+/* .ds-force-dark/.ds-force-light (só na /design) voltam a declarar os tokens,
+   para resolverem com o seu próprio color-scheme. */
+:root, .ds-root, .ds-scope, .ds-force-dark, .ds-force-light {
+  /* segue o sistema; [data-theme] força um modo (só na pré-visualização) */
+  color-scheme: light dark;
+
+  /* superfícies: fundo preto verdadeiro e dois níveis de cartão quase pretos */
+  --ds-bg: light-dark(#F6F5F1, #000000);
+  --ds-surface-1: light-dark(#FFFFFF, #0E0E10);
+  --ds-surface-2: light-dark(#EEEDE8, #18181B);
+  --ds-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.07));
+  --ds-border-strong: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.14));
+
+  /* texto (contraste AA ≥ 4,5:1 sobre as três superfícies, nos dois modos) */
+  --ds-text: light-dark(#141413, #F4F1EA);
+  --ds-text-2: light-dark(#52504B, #B3AFA6);
+  --ds-label: light-dark(#67645E, #8E8A82);
+
+  /* ganhos e perdas, dessaturados */
+  --ds-pos: light-dark(#2D7350, #7DBF9B);
+  --ds-neg: light-dark(#A84540, #E08F8A);
+
+  /* destaque quente — o único tom de cor da interface (ver [data-accent]) */
+  --ds-accent: light-dark(#7D6232, #E3CBA0);
+  --ds-on-accent: light-dark(#FFFFFF, #000000);
+  /* ícone sobre um círculo de cor escolhida pelo utilizador (pagamentos) */
+  --ds-on-color: #FFFFFF;
+  --ds-accent-hover: color-mix(in oklab, var(--ds-accent) 86%, var(--ds-text));
+
+  /* camadas: fundo escurecido por trás de folhas/modais e sombras de elementos
+     que flutuam (botão +, menus, avisos) */
+  --ds-scrim: rgb(0 0 0 / 0.45);
+  --ds-shadow-float: 0 4px 16px rgb(0 0 0 / 0.28), 0 1px 3px rgb(0 0 0 / 0.2);
+  --ds-shadow-pop: 0 8px 28px rgb(0 0 0 / 0.28);
+
+  /* tons suaves derivados (fundos de chips, brilho) */
+  --ds-accent-soft: color-mix(in oklab, var(--ds-accent) 14%, transparent);
+  --ds-pos-soft: color-mix(in oklab, var(--ds-pos) 15%, transparent);
+  --ds-neg-soft: color-mix(in oklab, var(--ds-neg) 15%, transparent);
+  /* cêntimos e moeda de valores com cor: no claro a cor inteira (a 75% ficava
+     abaixo de 4,5:1); no escuro mantêm-se um pouco apagados (≥ 4,5:1) */
+  --ds-pos-dim: light-dark(#2D7350, rgb(125 191 155 / 0.75));
+  --ds-neg-dim: light-dark(#A84540, rgb(224 143 138 / 0.75));
+  /* aviso: âmbar dessaturado, mais amarelo que o champanhe do destaque
+     (≥ 4,5:1 sobre as três superfícies e sobre o próprio tom suave) */
+  --ds-warn: light-dark(#7B640D, #D7BC66);
+  --ds-warn-soft: color-mix(in oklab, var(--ds-warn) 15%, transparent);
+  --ds-glow-strength: light-dark(10%, 18%);
+
+  /* tons das categorias e dos pagamentos (ver src/lib/palette.ts): mesma
+     luminosidade do verde/vermelho, dessaturados, longe do champanhe */
+  --ds-tone-rosa: light-dark(#8B5071, #D197B5);
+  --ds-tone-framboesa: light-dark(#7E5485, #C39AC9);
+  --ds-tone-ameixa: light-dark(#6E5A92, #B2A0D6);
+  --ds-tone-violeta: light-dark(#586199, #9DA7DE);
+  --ds-tone-indigo: light-dark(#406899, #88AEDD);
+  --ds-tone-azul: light-dark(#226F91, #75B4D5);
+  --ds-tone-petroleo: light-dark(#1D7281, #6BB9C8);
+  --ds-tone-turquesa: light-dark(#1B7472, #6ABBB8);
+  --ds-tone-musgo: light-dark(#5A6F32, #9FB47C);
+  --ds-tone-ardosia: light-dark(#5E686E, #A2ADB3);
+
+  /* ícones: um só conjunto de linha (lucide), três tamanhos. Traço em
+     unidades do viewBox (24): 1,5 dá 1,5px a 24px e 1,25px a 20px; a 16px
+     usa-se 1,875 para não descer abaixo de 1,25px */
+  --ds-icon-s: 16px;
+  --ds-icon-m: 20px;
+  --ds-icon-l: 24px;
+  --ds-icon-stroke: 1.5;
+  --ds-icon-stroke-s: 1.875;
+  --ds-icon-box: 40px;
+  --ds-icon-box-compact: 32px;
+
+  /* tipografia: fonte proporcional com algarismos tabulares, sem mono */
+  --ds-font: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --ds-num-xl: 46px;   /* peso 200 — só nos números grandes */
+  --ds-num-l: 28px;    /* peso 300 */
+  --ds-num-m: 17px;    /* peso 400 */
+  --ds-label-size: 12px;
+
+  /* forma, espaço, toque e movimento. Raios (iguais em toda a app):
+     cartões e folhas 20 · elementos dentro dos cartões (campos, chips,
+     botões pequenos, setas) 12 · pílulas (abas, períodos, €⇄CHF) e botões
+     principais/secundários 999 */
+  --ds-radius-card: 20px;
+  --ds-radius-inner: 12px;
+  --ds-radius-pill: 999px;
+  --ds-radius-btn: 999px;
+  --ds-touch: 44px;
+  --ds-gap: 12px;
+  --ds-pad: 18px;
+  --ds-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ds-dur: 220ms;
+}
+
+.ds-root[data-theme="dark"] { color-scheme: dark; }
+.ds-root[data-theme="light"] { color-scheme: light; }
+
+/* Opções de destaque (claro mais escuro para manter AA sobre fundo claro) */
+.ds-root[data-accent="champanhe"] { --ds-accent: light-dark(#7D6232, #E3CBA0); }
+.ds-root[data-accent="ouro"] { --ds-accent: light-dark(#7A5F12, #D4AF5A); }
+.ds-root[data-accent="bronze"] { --ds-accent: light-dark(#8F4F25, #D9A27A); }
+
+/* Fontes candidatas (só carregadas na /design) */
+.ds-root[data-font="inter"] { --ds-font: var(--font-ds-inter), -apple-system, sans-serif; }
+.ds-root[data-font="manrope"] { --ds-font: var(--font-ds-manrope), -apple-system, sans-serif; }
+
+.ds-root {
+  font-family: var(--ds-font);
+  color: var(--ds-text);
+  background: var(--ds-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Página inteira (ecrã): fundo preto também no overscroll, 100dvh, safe area */
+.ds-page {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  min-height: 100dvh;
+  background: var(--ds-bg);
+}
+.ds-page-inner {
+  position: relative;
+  max-width: 440px;
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top) + 16px)
+    max(16px, env(safe-area-inset-right))
+    calc(env(safe-area-inset-bottom) + 40px)
+    max(16px, env(safe-area-inset-left));
+}
+
+/* Brilho ambiente radial no topo dos ecrãs principais */
+.ds-glow { position: relative; isolation: isolate; }
+.ds-glow::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto 0;
+  height: 420px;
+  pointer-events: none;
+  background: radial-gradient(120% 70% at 50% -12%,
+    color-mix(in oklab, var(--ds-accent) var(--ds-glow-strength), transparent) 0%,
+    transparent 70%);
+}
+
+/* Brilho que vai até às bordas do ecrã e por baixo da barra de estado.
+   Sai exatamente a margem lateral da página (a mesma expressão do padding
+   do body em globals.css: 16px, 12px até 540px), para não criar
+   deslocamento horizontal. */
+.ds-glow--bleed::before {
+  /* começa acima do topo do ecrã (por cima das abas e da barra de estado),
+     para o gradiente não ter aresta visível */
+  top: calc(-1 * (env(safe-area-inset-top) + 140px));
+  left: calc(-1 * max(16px, env(safe-area-inset-left)));
+  right: calc(-1 * max(16px, env(safe-area-inset-right)));
+  height: calc(600px + env(safe-area-inset-top));
+}
+@media (max-width: 540px) {
+  .ds-glow--bleed::before {
+    left: calc(-1 * max(12px, env(safe-area-inset-left)));
+    right: calc(-1 * max(12px, env(safe-area-inset-right)));
+  }
+}
+
+/* ── Topo do ecrã principal ── */
+.ds-hero { padding: 4px 0 6px; margin-bottom: 14px; }
+.ds-hero-amount {
+  display: block;
+  margin-top: 6px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--ds-text);
+  text-align: left;
+  font: inherit;
+  min-height: var(--ds-touch);
+  -webkit-tap-highlight-color: transparent;
+}
+.ds-hero-amount:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 4px; border-radius: var(--ds-radius-inner); }
+.ds-hero-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; min-height: 24px; }
+.ds-hero-meta .ds-num { font-size: 13px; color: var(--ds-text-2); }
+.ds-hero-chart { margin: 14px -4px 2px; }
+.ds-hero-note { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; }
+
+/* ── Tipografia ── */
+.ds-label {
+  font-size: var(--ds-label-size);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ds-label);
+}
+.ds-title { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--ds-text); }
+.ds-text-2 { color: var(--ds-text-2); }
+
+.ds-num {
+  font-family: var(--ds-font);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  white-space: nowrap;
+}
+.ds-num--xl { font-size: var(--ds-num-xl); font-weight: 200; letter-spacing: -0.025em; line-height: 1.05; }
+.ds-num--l { font-size: var(--ds-num-l); font-weight: 300; letter-spacing: -0.015em; line-height: 1.1; }
+.ds-num--m { font-size: var(--ds-num-m); font-weight: 400; line-height: 1.3; }
+.ds-num-dec { color: var(--ds-text-2); }
+.ds-num-cur { color: var(--ds-text-2); }
+.ds-num--xl .ds-num-cur { font-size: 0.5em; font-weight: 300; margin-left: 0.05em; }
+.ds-num--l .ds-num-cur { font-size: 0.62em; }
+.ds-num--pos { color: var(--ds-pos); }
+.ds-num--neg { color: var(--ds-neg); }
+.ds-num--pos .ds-num-dec, .ds-num--pos .ds-num-cur { color: var(--ds-pos-dim); }
+.ds-num--neg .ds-num-dec, .ds-num--neg .ds-num-cur { color: var(--ds-neg-dim); }
+
+/* ── Cartão ── */
+.ds-card {
+  background: var(--ds-surface-1);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  padding: var(--ds-pad);
+}
+.ds-card--raised { background: var(--ds-surface-2); }
+.ds-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.ds-card-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+
+/* ── Chip de variação ── */
+.ds-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--ds-radius-pill);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ds-chip--pos { color: var(--ds-pos); background: var(--ds-pos-soft); }
+.ds-chip--neg { color: var(--ds-neg); background: var(--ds-neg-soft); }
+.ds-chip--flat { color: var(--ds-text-2); background: var(--ds-surface-2); }
+
+/* ── Seletor em pílula (alvo de toque 44px, face visual 30px) ── */
+.ds-pills { display: flex; justify-content: space-between; gap: 2px; }
+.ds-pills--wrap { flex-wrap: wrap; justify-content: flex-start; column-gap: 4px; row-gap: 0; }
+.ds-pills--wrap .ds-pill { flex: 0 0 auto; }
+.ds-pill-face { white-space: nowrap; }
+.ds-pill {
+  flex: 1;
+  min-height: var(--ds-touch);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--ds-label);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+}
+.ds-pill-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--ds-radius-pill);
+  transition: background var(--ds-dur) var(--ds-ease), color var(--ds-dur) var(--ds-ease);
+}
+.ds-pill[aria-pressed="true"] { color: var(--ds-text); }
+.ds-pill[aria-pressed="true"] .ds-pill-face { background: var(--ds-surface-2); box-shadow: inset 0 0 0 1px var(--ds-border); }
+.ds-pill:focus-visible { outline: none; }
+.ds-pill:focus-visible .ds-pill-face { outline: 2px solid var(--ds-accent); outline-offset: 1px; }
+
+/* ── Separadores com sublinhado ── */
+.ds-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--ds-border); }
+.ds-tab {
+  position: relative;
+  min-height: var(--ds-touch);
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--ds-label);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--ds-dur) var(--ds-ease);
+}
+.ds-tab::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ds-accent);
+  transform: scaleX(0);
+  transition: transform var(--ds-dur) var(--ds-ease);
+}
+.ds-tab::before { content: ''; position: absolute; inset: 0 -11px; } /* alvo de toque ≥ 44px de largura */
+.ds-tab[aria-selected="true"] { color: var(--ds-text); }
+.ds-tab[aria-selected="true"]::after { transform: scaleX(1); }
+.ds-tab:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; border-radius: var(--ds-radius-inner); }
+
+/* ── Botões ── */
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--ds-radius-pill);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  border: 1px solid transparent;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms var(--ds-ease), opacity var(--ds-dur) var(--ds-ease);
+}
+.ds-btn:active { transform: scale(0.98); }
+.ds-btn:disabled { opacity: 0.45; }
+.ds-btn--primary { background: var(--ds-accent); color: var(--ds-on-accent); }
+.ds-btn--secondary { background: transparent; color: var(--ds-text); border-color: var(--ds-border-strong); }
+.ds-btn--block { width: 100%; }
+.ds-btn:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 3px; }
+
+/* ── Gráficos ── */
+.ds-spark { display: block; width: 100%; overflow: visible; }
+.ds-spark-line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ds-spark--pos { color: var(--ds-pos); }
+.ds-spark--neg { color: var(--ds-neg); }
+.ds-spark--flat { color: var(--ds-label); }
+.ds-chart { position: relative; width: 100%; }
+.ds-chart-probe { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+/* ── Estados: esqueleto, vazio, erro ── */
+.ds-skel {
+  display: block;
+  border-radius: var(--ds-radius-inner);
+  background: linear-gradient(90deg, var(--ds-surface-2) 0%, color-mix(in oklab, var(--ds-surface-2) 70%, var(--ds-text) 6%) 50%, var(--ds-surface-2) 100%);
+  background-size: 200% 100%;
+  animation: ds-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes ds-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+.ds-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 120px;
+  padding: 20px;
+  text-align: center;
+}
+.ds-state-icon { color: var(--ds-label); }
+.ds-state-title { font-size: 15px; font-weight: 500; color: var(--ds-text); }
+.ds-state-text { font-size: 13px; color: var(--ds-label); max-width: 260px; }
+.ds-state--error .ds-state-icon { color: var(--ds-neg); }
+
+/* Entrada discreta de conteúdo */
+.ds-enter { animation: ds-enter 320ms var(--ds-ease) both; }
+@keyframes ds-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-skel, .ds-enter { animation: none; }
+  .ds-tab::after, .ds-pill-face, .ds-btn, .month-chip { transition: none; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Ecrã principal (Disponível): as partes que já existiam, com os tokens
+   novos. Tudo dentro de .ds-scope, para os mesmos componentes partilhados
+   (cartão da revisão, lista de categorias, ícones) não mudarem noutros ecrãs.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.ds-scope .card {
+  background: var(--ds-surface-1);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  box-shadow: none;
+  color: var(--ds-text);
+}
+.ds-scope .tap-card { transition: background var(--ds-dur) var(--ds-ease); -webkit-tap-highlight-color: transparent; }
+.ds-scope .tap-card:active { background: var(--ds-surface-2); }
+
+.ds-scope .cl, .ds-scope .slbl, .ds-scope .week-tip, .ds-scope .up-when,
+.ds-scope .up-preview-empty, .ds-scope .rev-card-meta, .ds-scope .disp-accounts-label {
+  color: var(--ds-label);
+  font-size: var(--ds-label-size);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.ds-scope .week-tip { font-size: 11px; font-weight: 400; }
+
+/* valores na fonte dos números (proporcional, algarismos tabulares) */
+.ds-scope .cv, .ds-scope .catlist-val, .ds-scope .catlist-pct, .ds-scope .up-amt, .ds-scope .rev-card-text {
+  font-family: var(--ds-font);
+  font-variant-numeric: tabular-nums;
+}
+.ds-scope .cv { font-size: 20px; font-weight: 300; letter-spacing: -0.01em; color: var(--ds-text); white-space: nowrap; }
+.ds-scope .cv .ds-label { font-size: 12px; letter-spacing: 0; }
+.ds-scope .catlist-val, .ds-scope .up-amt { font-weight: 400; color: var(--ds-text); }
+.ds-scope .catlist-pct { color: var(--ds-label); }
+.ds-scope .money-dec, .ds-scope .money-cur { color: var(--ds-text-2); }
+.ds-scope .money-sep, .ds-scope .money-cur { font-family: var(--ds-font); }
+.ds-scope .ds-num--pos .money-dec, .ds-scope .ds-num--pos .money-cur { color: var(--ds-pos-dim); }
+.ds-scope .ds-num--neg .money-dec, .ds-scope .ds-num--neg .money-cur { color: var(--ds-neg-dim); }
+
+/* estatísticas: navegação do mês com alvo de toque de 44px */
+.ds-scope .stats-nav { gap: 0; }
+.ds-scope .stats-nav button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  background: none;
+  box-shadow: none;
+  color: var(--ds-text-2);
+}
+.ds-scope .stats-nav button::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: var(--ds-radius-inner);
+  border: 1px solid var(--ds-border-strong);
+}
+.ds-scope .stat-card { min-width: 124px; padding: 14px 16px; }
+
+/* listas dentro dos cartões */
+.ds-scope .catlist-row, .ds-scope .up-row { border-bottom-color: var(--ds-border); border-bottom-width: 1px; }
+.ds-scope .catlist-name, .ds-scope .up-name { color: var(--ds-text); }
+.ds-scope .catlist--plain .catlist-row:last-child, .ds-scope .up-row:last-child { border-bottom: none; }
+
+/* próximos pagamentos */
+.ds-scope .up-row.is-today .up-name { color: var(--ds-accent); }
+.ds-scope .up-row.overdue .up-when, .ds-scope .rp-overdue-lbl { color: var(--ds-neg); }
+.ds-scope .rp-overdue-block { border-bottom: 1px dashed var(--ds-border-strong); }
+.ds-scope .up-paid { color: var(--ds-pos); }
+.ds-scope .up-pay {
+  position: relative;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  background: transparent;
+}
+.ds-scope .up-pay::before { content: ''; position: absolute; inset: -6px -2px; } /* alvo de toque ≥ 44px */
+.ds-scope .up-pay:hover { background: var(--ds-surface-2); }
+
+/* cartão "por rever": destaque só no ícone; Atualizar é botão secundário */
+.ds-scope .rev-card { padding: 10px 12px 10px 16px; }
+.ds-scope .rev-card-open { color: var(--ds-text); }
+.ds-scope .rev-card-icon { color: var(--ds-accent); }
+.ds-scope .rev-badge { background: var(--ds-accent); color: var(--ds-on-accent); font-family: var(--ds-font); }
+.ds-scope .rev-card-chev { color: var(--ds-label); }
+.ds-scope .rev-card-sync,
+.ds-scope .rev-card-sync.bank-btn--accent {
+  color: var(--ds-text);
+  border: 1px solid var(--ds-border-strong);
+  background: transparent;
+  border-radius: var(--ds-radius-pill);
+  font-family: var(--ds-font);
+  font-weight: 500;
+}
+.ds-scope .rev-card-sync:disabled { opacity: 0.55; }
+
+/* cartões Histórico/Categorias lado a lado: nunca mais largos que o ecrã */
+.ds-scope .g2 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.ds-scope .g2 > * { min-width: 0; }
+@media (max-width: 540px) {
+  .ds-scope .g2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* cabeçalho clicável dos cartões ("Próximos pagamentos"): alvo de toque 44px */
+.ds-scope .lhdr-btn { min-height: var(--ds-touch); margin: -10px 0 -2px; color: var(--ds-text); }
+
+/* valores com sinal dentro dos cartões (ex. "Líquido") */
+.ds-scope .cv.ds-num--pos { color: var(--ds-pos); }
+.ds-scope .cv.ds-num--neg { color: var(--ds-neg); }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Património
+   ───────────────────────────────────────────────────────────────────────── */
+
+.ds-scope .patrim-hero { margin-bottom: 20px; }
+.ds-scope .patrim-subtotals { gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+.ds-scope .patrim-subtotal { color: var(--ds-text-2); font-family: var(--ds-font); }
+.ds-scope .patrim-subtotal .ds-num-dec, .ds-scope .patrim-subtotal .ds-num-cur { color: var(--ds-label); }
+
+/* distribuição: escala de um só destaque (champanhe a várias intensidades)
+   e cinzento para os bens; dívidas em vermelho só no texto */
+.ds-scope .patrim-card { margin-bottom: 8px; padding: 18px; }
+.ds-scope .patrim-card .cl { margin-bottom: 14px; }
+.ds-scope .patrim-card .patrim-bar { height: 8px; border-radius: var(--ds-radius-pill); background: var(--ds-surface-2); gap: 2px; margin: 0 0 16px; }
+.ds-scope .patrim-bar-seg { border-radius: var(--ds-radius-pill); }
+.ds-scope .patrim-bar-seg.disponivel, .ds-scope .patrim-legend-dot.disponivel { background: var(--ds-accent); }
+.ds-scope .patrim-bar-seg.investido, .ds-scope .patrim-legend-dot.investido { background: color-mix(in srgb, var(--ds-accent) 62%, var(--ds-surface-1)); }
+.ds-scope .patrim-bar-seg.receber, .ds-scope .patrim-legend-dot.receber { background: color-mix(in srgb, var(--ds-accent) 34%, var(--ds-surface-1)); }
+.ds-scope .patrim-bar-seg.bens, .ds-scope .patrim-legend-dot.bens { background: var(--ds-label); }
+.ds-scope .patrim-legend-dot.dividas { background: var(--ds-neg); }
+.ds-scope .patrim-legend-dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+.ds-scope .patrim-breakdown { gap: 0; }
+.ds-scope .patrim-breakdown-row {
+  min-height: 36px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--ds-text);
+  border-bottom: 1px solid var(--ds-border);
+}
+.ds-scope .patrim-breakdown-row:last-child { border-bottom: none; }
+/* linha: nome e % | mini-gráfico | valor com a variação por baixo */
+.ds-scope .patrim-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.ds-scope .patrim-card-head .cl { margin: 0; }
+.ds-scope .patrim-breakdown-row { display: grid; grid-template-columns: minmax(0, 1fr) 56px auto; gap: 12px; padding: 8px 0; }
+.ds-scope .patrim-breakdown-name { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
+.ds-scope .patrim-breakdown-spark { width: 56px; }
+.ds-scope .patrim-breakdown-val { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; white-space: nowrap; }
+@media (min-width: 1024px) {
+  .ds-scope .patrim-breakdown-row { grid-template-columns: minmax(0, 1fr) 120px auto; gap: 24px; }
+  .ds-scope .patrim-breakdown-spark { width: 120px; }
+}
+.ds-scope .patrim-breakdown-row > :last-child,
+.ds-scope .patrim-breakdown-pct,
+.ds-scope .patrim-group-val {
+  font-family: var(--ds-font);
+  font-variant-numeric: tabular-nums;
+}
+.ds-scope .patrim-breakdown-pct { color: var(--ds-label); font-size: 12px; margin-left: 6px; }
+.ds-scope .patrim-breakdown-row.debts { border-top: none; padding-top: 0; color: var(--ds-neg); }
+.ds-scope .patrim-breakdown-row.debts .money-dec, .ds-scope .patrim-breakdown-row.debts .money-cur { color: var(--ds-neg-dim); }
+
+/* cabeçalho de cada grupo: rótulo cinzento à esquerda, total à direita */
+.ds-scope .patrim-group-head { margin-top: 28px; margin-bottom: 10px; padding: 0 4px; }
+.ds-scope .patrim-group-val { font-size: 14px; color: var(--ds-text-2); }
+.ds-scope .patrim-group-val.neg, .ds-scope .asset-card-val.neg { color: var(--ds-neg); }
+.ds-scope .patrim-group-val.neg .money-dec, .ds-scope .patrim-group-val.neg .money-cur,
+.ds-scope .asset-card-val.neg .money-dec, .ds-scope .asset-card-val.neg .money-cur { color: var(--ds-neg-dim); }
+
+/* cartões das listas (contas, adicionar) */
+.ds-scope .acc-wrap {
+  background: var(--ds-surface-1);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  box-shadow: none;
+  margin-bottom: 10px;
+}
+.ds-scope .ar2 { min-height: 60px; padding: 10px 16px; gap: 12px; border-bottom: 1px solid var(--ds-border); color: var(--ds-text); }
+.ds-scope .ar2:last-child { border-bottom: none; }
+.ds-scope .ar2-btn { font-family: var(--ds-font); -webkit-tap-highlight-color: transparent; }
+.ds-scope .ar2:hover, .ds-scope .ar2:active { background: var(--ds-surface-2); }
+.ds-scope .ar2 .an { font-size: 15px; cursor: inherit; }
+.ds-scope .ar2 .an:hover { color: inherit; }
+.ds-scope .ar2-meta-ro, .ds-scope .asset-card-type { color: var(--ds-label); font-size: 12px; }
+.ds-scope .ar2-right { text-align: right; flex-shrink: 0; }
+.ds-scope .ar2 .av { cursor: inherit; }
+.ds-scope .ar2 .av:hover { color: inherit; }
+.ds-scope .ar2-val, .ds-scope .asset-card-val { font-family: var(--ds-font); font-size: 15px; font-weight: 400; color: var(--ds-text); }
+.ds-scope .ar2-conv, .ds-scope .asset-card-sub { font-family: var(--ds-font); font-size: 12px; color: var(--ds-label); }
+.ds-scope .ar2-conv .money-dec, .ds-scope .ar2-conv .money-cur,
+.ds-scope .asset-card-sub .money-dec, .ds-scope .asset-card-sub .money-cur { color: inherit; }
+.ds-scope .asset-card-sub.pos { color: var(--ds-pos); }
+.ds-scope .asset-card-sub.neg { color: var(--ds-neg); }
+.ds-scope .asset-card-sub.asset-card-net { color: var(--ds-text-2); }
+
+/* bens e dívidas: um cartão por item */
+.ds-scope .asset-list { gap: 8px; margin-bottom: 8px; }
+.ds-scope .asset-card {
+  background: var(--ds-surface-1);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  box-shadow: none;
+  padding: 14px 16px;
+  min-height: 72px;
+  color: var(--ds-text);
+  font-family: var(--ds-font);
+  -webkit-tap-highlight-color: transparent;
+}
+.ds-scope .asset-card:hover, .ds-scope .asset-card:active { background: var(--ds-surface-2); }
+.ds-scope .asset-card:focus-visible, .ds-scope .ar2-btn:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+.ds-scope .asset-card-name { font-size: 15px; }
+
+/* "+ Adicionar …": linha discreta com alvo de toque de 44px */
+.ds-scope .ar-add {
+  min-height: var(--ds-touch);
+  padding: 12px 16px;
+  font-family: var(--ds-font);
+  font-size: 14px;
+  color: var(--ds-text-2);
+  -webkit-tap-highlight-color: transparent;
+}
+.ds-scope .ar-add:hover, .ds-scope .ar-add:active { background: var(--ds-surface-2); color: var(--ds-accent); }
+.ds-scope .ar-add:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: -2px; }
+.ds-scope > .slbl { display: block; margin: 28px 4px 10px; }
+
+/* nova conta (formulário em linha) */
+.ds-scope .acc-add-row {
+  background: var(--ds-surface-1);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card);
+  padding: 14px 16px;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.ds-scope .acc-add-row label { color: var(--ds-label); font-size: 12px; margin-bottom: 4px; }
+.ds-scope .acc-add-row input, .ds-scope .acc-add-row select {
+  height: var(--ds-touch);
+  font-size: 16px; /* 16px: o iPhone não faz zoom ao focar */
+  background: var(--ds-surface-2);
+  color: var(--ds-text);
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-inner);
+  padding: 0 10px;
+}
+.ds-scope .acc-add-row input:focus-visible, .ds-scope .acc-add-row select:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 1px; }
+.ds-scope .aok, .ds-scope .acancel {
+  width: var(--ds-touch);
+  height: var(--ds-touch);
+  border-radius: 50%;
+  border: 1px solid var(--ds-border-strong);
+  background: transparent;
+}
+.ds-scope .aok { color: var(--ds-accent); }
+.ds-scope .acancel { color: var(--ds-text-2); }
+.ds-scope .acc-err { color: var(--ds-neg); font-size: 12px; }
+@media (max-width: 540px) {
+  .ds-scope .acc-add-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* Nome e Saldo inicial a toda a largura; Tipo | Moeda; ✓ e ✕ lado a lado à direita */
+  .ds-scope .acc-add-row > div:nth-of-type(1), .ds-scope .acc-add-row > div:nth-of-type(4) { grid-column: 1 / -1; }
+  .ds-scope .acc-add-row .aok { justify-self: end; }
+  .ds-scope .acc-add-row .acancel { justify-self: start; }
+}
+
+.ds-scope .acc-add-row .amt-input { font-family: var(--ds-font); font-variant-numeric: tabular-nums; }
+.ds-scope .acc-add-row .amt-sign-btn {
+  min-width: var(--ds-touch);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-inner);
+  background: var(--ds-surface-2);
+  color: var(--ds-text-2);
+  font-family: var(--ds-font);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Layout largo (≥1024px, iPad na horizontal e computador). Abaixo de 1024px
+   nada daqui se aplica.
+   ───────────────────────────────────────────────────────────────────────── */
+@media (min-width: 1024px) {
+  /* cartões: padding de 24px no layout largo (sistema aprovado) */
+  .ds-scope .card, .ds-scope .ds-card { padding: 24px; }
+  /* cartão da revisão: 24px como os outros; na coluna estreita o botão
+     Atualizar passa para baixo do texto, para "Nada por rever" caber numa linha */
+  .ds-scope .card.rev-card { flex-direction: column; align-items: stretch; gap: 12px; }
+  .ds-scope .rev-card-open { padding: 0; }
+  .ds-scope .rev-card-text { white-space: nowrap; }
+  .ds-scope .rev-card-sync { align-self: stretch; justify-content: center; }
+
+  /* topo: abas, €⇄CHF e definições em cartão de nível 1 com borda de 1px */
+  .home-top .page-tabs {
+    background: var(--ds-surface-1);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-pill);
+    padding: 3px;
+    gap: 2px;
+  }
+  .home-top .page-tabs button {
+    min-height: 38px;
+    border: none;
+    border-radius: var(--ds-radius-pill);
+    background: transparent;
+    color: var(--ds-label);
+    font-family: var(--ds-font);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .home-top .page-tabs button.on {
+    background: var(--ds-surface-2);
+    color: var(--ds-text);
+    border: none;
+  }
+  .home-top .page-tabs button:hover:not(.on) { color: var(--ds-text-2); background: transparent; }
+
+  .home-top .desktop-currency-btn,
+  .home-top .gear-btn {
+    background: var(--ds-surface-1);
+    border: 1px solid var(--ds-border);
+    box-shadow: none;
+    color: var(--ds-text-2);
+  }
+  .home-top .desktop-currency-btn {
+    border-radius: var(--ds-radius-pill);
+    font-family: var(--ds-font);
+    font-variant-numeric: tabular-nums;
+    color: var(--ds-text);
+  }
+  .home-top .desktop-currency-btn:hover, .home-top .gear-btn:hover { background: var(--ds-surface-2); }
+
+  /* "+ Nova despesa": botão principal (champanhe) */
+  .home-top .desktop-add-btn {
+    background: var(--ds-accent);
+    color: var(--ds-on-accent);
+    border-radius: var(--ds-radius-btn);
+    font-family: var(--ds-font);
+    font-weight: 600;
+  }
+  .home-top .desktop-add-btn:hover { background: var(--ds-accent-hover); }
+  .home-top .desktop-add-btn:focus-visible,
+  .home-top .desktop-currency-btn:focus-visible,
+  .home-top .gear-btn:focus-visible,
+  .home-top .page-tabs button:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+
+  /* Disponível em grelha: topo a toda a largura; contas; "por rever" ao lado
+     dos 7 dias; estatísticas; histórico e categorias; próximos pagamentos */
+  .ds-scope.home > .ds-hero { grid-column: 1 / -1; grid-row: 1; margin-bottom: 0; }
+  .ds-scope.home > .disp-accounts-row { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  .ds-scope.home > .rev-card { grid-column: 1 / 5; grid-row: 3; align-self: start; margin: 0; }
+  .ds-scope.home > .week-card { grid-column: 5 / 13; grid-row: 3; }
+  /* sem cartão "por rever" (sem banco ligado), os 7 dias ocupam a linha toda */
+  .ds-scope.home:not(:has(> .rev-card)) > .week-card { grid-column: 1 / -1; }
+  .ds-scope.home > .stats-head { grid-row: 4; }
+  .ds-scope.home > .stats-scroll { grid-row: 5; }
+  .ds-scope.home > .g2 { grid-row: 6; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ds-scope.home > .upcoming-card { grid-row: 7; }
+
+  /* brilho do topo: elipse que chega a transparente antes das bordas (sem
+     arestas no contentor largo) */
+  .ds-glow--bleed::before {
+    left: 0;
+    right: 0;
+    background: radial-gradient(farthest-side at 50% 0%,
+      color-mix(in oklab, var(--ds-accent) var(--ds-glow-strength), transparent) 0%,
+      transparent 100%);
+  }
+}
+
+/* /design: tabela de raios */
+.ds-radius-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ds-radius-table th { text-align: left; font-weight: 500; color: var(--ds-label); font-size: 12px; padding: 0 8px 8px 0; }
+.ds-radius-table td { padding: 8px 8px 8px 0; border-top: 1px solid var(--ds-border); vertical-align: middle; }
+.ds-radius-sample { display: block; width: 44px; height: 32px; background: var(--ds-surface-2); border: 1px solid var(--ds-border-strong); }
+.ds-radius-token { font-family: var(--font-geist-mono), monospace; font-size: 12px; overflow-wrap: anywhere; }
+.ds-radius-val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ── Ícones (novo perfil) ── */
+.ds-icon { flex-shrink: 0; color: var(--ds-label); stroke-width: var(--ds-icon-stroke); stroke-linecap: round; stroke-linejoin: round; }
+.ds-icon--active { color: var(--ds-text); }
+.ds-icon--accent { color: var(--ds-accent); }
+
+/* Contentor: círculo de 40px (32px em listas compactas). Neutro: cartão de
+   nível 2 com borda de 1px; com tom: a cor a 12% e o ícone nessa cor. */
+.ds-icon-box {
+  --ds-icon-box-size: var(--ds-icon-box);
+  width: var(--ds-icon-box-size);
+  height: var(--ds-icon-box-size);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--ds-surface-2);
+  border: 1px solid var(--ds-border);
+  color: var(--ds-text-2);
+}
+.ds-icon-box--compact { --ds-icon-box-size: var(--ds-icon-box-compact); }
+.ds-icon-box--tone {
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  border-color: transparent;
+  color: var(--tone);
+}
+.ds-icon-box svg { stroke-width: var(--ds-icon-stroke); }
+.ds-icon-box--compact svg, svg.ds-icon[width="16"] { stroke-width: var(--ds-icon-stroke-s); }
+
+/* /design: grelha de ícones e paleta em escuro/claro lado a lado */
+.ds-root .ds-force-dark { color-scheme: dark; }
+.ds-root .ds-force-light { color-scheme: light; }
+.ds-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 4px; }
+.ds-icon-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 2px; border-radius: var(--ds-radius-inner); text-align: center; }
+.ds-icon-cell span { font-size: 10px; color: var(--ds-label); line-height: 1.2; overflow-wrap: anywhere; }
+.ds-icon-cell--warn { background: var(--ds-neg-soft); }
+.ds-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.ds-swatch-panel { background: var(--ds-bg); color: var(--ds-text); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); padding: 12px; display: grid; gap: 8px; }
+.ds-swatch-row { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.ds-swatch-row code { margin-left: auto; font-size: 10px; color: var(--ds-label); font-family: var(--font-geist-mono), monospace; }
+.ds-compare { display: grid; gap: 10px; }
+.ds-compare-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ds-label); margin: 6px 0 6px 2px; }
+.ds-list { background: var(--ds-surface-1); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); padding: 4px 14px; }
+.ds-list-row { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--ds-border); }
+.ds-list-row:last-child { border-bottom: none; }
+.ds-list-main { flex: 1; min-width: 0; }
+.ds-list-name { font-size: 15px; color: var(--ds-text); }
+.ds-list-sub { font-size: 12px; color: var(--ds-label); margin-top: 2px; }
+.ds-list-val { font-variant-numeric: tabular-nums; font-size: 15px; color: var(--ds-text); white-space: nowrap; }
+.ds-list-pct { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--ds-label); margin-right: 8px; }
+
+/* ── Despesas (ecrã Categorias): carrossel de meses, resumo, donut, lista ── */
+.ds-scope.cat-screen { padding-bottom: var(--fab-clearance); }
+.ds-scope .screen-back, .screen-top .screen-back {
+  width: var(--ds-touch); height: var(--ds-touch);
+  background: var(--ds-surface-1); border: 1px solid var(--ds-border); box-shadow: none;
+  color: var(--ds-text);
+}
+.ds-scope .screen-back:focus-visible, .screen-top .screen-back:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+.ds-scope .screen-title { font-family: var(--ds-font); font-size: 17px; font-weight: 600; color: var(--ds-text); }
+
+.month-carousel { display: flex; align-items: center; gap: 4px; margin: 0 -4px 6px; }
+.month-carousel-step { display: none; }
+.month-carousel-strip {
+  flex: 1; min-width: 0;
+  display: flex; gap: 4px;
+  overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+  padding: 0 4px;
+  /* as pontas do carrossel desvanecem em vez de cortar a seco */
+  mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+}
+.month-carousel-strip::-webkit-scrollbar { display: none; }
+.month-chip {
+  flex-shrink: 0; scroll-snap-align: center;
+  min-height: var(--ds-touch); min-width: 56px; padding: 0 14px;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  border: none; border-radius: var(--ds-radius-pill); background: transparent;
+  color: var(--ds-label); font-family: var(--ds-font); font-size: 15px; font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--ds-dur) var(--ds-ease), background var(--ds-dur) var(--ds-ease);
+}
+.month-chip[aria-pressed="true"] { background: var(--ds-surface-2); color: var(--ds-text); box-shadow: inset 0 0 0 1px var(--ds-border); }
+.month-chip:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: -2px; }
+.month-chip-year { font-size: 10px; line-height: 1; color: var(--ds-label); font-variant-numeric: tabular-nums; }
+
+.cat-period { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.cat-period .ds-pills { flex: 0 0 auto; width: auto; }
+
+.ds-scope .cat-summary { margin-bottom: 16px; padding-top: 4px; }
+.cat-summary-val { padding-top: 14px; min-height: 44px; }
+.cat-net-rows { display: grid; gap: 6px; margin-top: 12px; }
+.cat-net-rows > div { display: flex; justify-content: space-between; align-items: baseline; }
+
+.ds-scope .donut-wrap { height: 240px; margin-bottom: 16px; padding: 0; }
+.ds-scope .donut-center { gap: 4px; }
+.ds-scope .donut-center-lbl { font-family: var(--ds-font); font-size: 13px; color: var(--ds-label); text-transform: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-scope .donut-center-pct { font-family: var(--ds-font); font-size: 40px; font-weight: 300; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ds-text); }
+.ds-scope .catlist-col > .slbl { display: block; margin: 0 4px 10px; color: var(--ds-label); }
+.ds-scope .catlist { background: var(--ds-surface-1); border: 1px solid var(--ds-border); box-shadow: none; }
+.ds-scope .catlist-row { gap: 12px; min-height: 52px; padding: 10px 16px; }
+/* Lista dentro de um cartão (catlist--plain): sem caixa própria — sem
+   fundo, borda, raio nem padding. As linhas usam o padding do cartão (ícone
+   alinhado com o rótulo, valores com a margem direita) e só há separadores
+   entre linhas, com o token das listas (o mesmo do Histórico). */
+.ds-scope .catlist--plain { background: none; border: none; border-radius: 0; box-shadow: none; padding: 0; margin: 0; overflow: visible; }
+.ds-scope .catlist--plain .catlist-row { min-height: 0; padding: 10px 0; border-top: none; border-bottom: 1px solid var(--ds-border); }
+.ds-scope .catlist--plain .catlist-row:first-child { padding-top: 4px; }
+.ds-scope .catlist--plain .catlist-row:last-child { padding-bottom: 0; border-bottom: none; }
+
+/* Lista de categorias: % numa coluna de largura fixa, valores alinhados à direita */
+.ds-scope .catlist-name { font-family: var(--ds-font); font-size: 14px; }
+.ds-scope .catlist-pct { width: 40px; text-align: right; font-size: 12px; }
+.ds-scope .catlist-val { min-width: 84px; text-align: right; margin-left: 0; font-size: 14px; }
+
+@media (min-width: 640px) {
+  .month-carousel-step {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: var(--ds-touch); height: var(--ds-touch); border-radius: 50%;
+    border: 1px solid var(--ds-border); background: var(--ds-surface-1); color: var(--ds-text-2);
+  }
+  .month-carousel-step:hover { background: var(--ds-surface-2); }
+  .month-carousel-step:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+  .month-carousel { margin: 0 0 8px; gap: 8px; }
+}
+@media (min-width: 768px) {
+  .ds-scope .cat-summary { margin-bottom: 16px; }
+  /* rótulo numa linha própria, para o donut começar à altura da lista */
+  .ds-scope .cat-detail-grid { gap: 0 16px; grid-template-rows: auto auto; }
+  .ds-scope .cat-detail-grid .catlist-col { display: contents; }
+  .ds-scope .cat-detail-grid .catlist-col > .slbl { grid-column: 2; grid-row: 1; }
+  .ds-scope .cat-detail-grid .catlist { grid-column: 2; grid-row: 2; }
+  .ds-scope .cat-detail-grid .donut-wrap { grid-column: 1; grid-row: 2; height: 320px; margin-bottom: 0; position: sticky; top: 24px; }
+}
+@media (min-width: 1024px) {
+  .ds-scope .catlist-row { padding: 10px 24px; }
+}
+
+/* ── Calendário dos recorrentes ── */
+.ds-scope.cal-screen { padding-bottom: var(--fab-clearance); }
+.ds-scope .cal-month { font-family: var(--ds-font); font-size: 22px; font-weight: 300; letter-spacing: -0.01em; color: var(--ds-text); margin: 4px 4px 12px; }
+.ds-scope .cal-card { padding: 12px; margin-bottom: 0; }
+.ds-scope .cal-head { font-size: 11px; font-weight: 500; color: var(--ds-label); margin-bottom: 4px; }
+.ds-scope .cal-head > div { padding: 4px 0; }
+.ds-scope .cal-day { min-height: 52px; padding: 6px 2px 4px; border-radius: var(--ds-radius-inner); -webkit-tap-highlight-color: transparent; }
+.ds-scope .cal-day[role="button"] { cursor: pointer; }
+.ds-scope .cal-day.out { opacity: 1; }
+.ds-scope .cal-day.out .cal-num, .ds-scope .cal-day.out .cal-day-name-text { color: var(--ds-label); } /* ≥ 3:1, sem opacidade */
+.ds-scope .cal-day.out .cal-dot { opacity: 0.6; }
+.ds-scope .cal-day:hover, .ds-scope .cal-day.open { background: var(--ds-surface-2); }
+.ds-scope .cal-day:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: -2px; }
+.ds-scope .cal-num { width: 28px; height: 28px; font-family: var(--ds-font); font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ds-text); }
+.ds-scope .cal-num.today { background: var(--ds-accent); color: var(--ds-on-accent); font-weight: 600; }
+.ds-scope .cal-more { font-family: var(--ds-font); font-size: 10px; font-weight: 500; color: var(--ds-label); }
+.ds-scope .cal-tip {
+  background: var(--ds-surface-2); border: 1px solid var(--ds-border-strong);
+  color: var(--ds-text); font-size: 12px; padding: 8px 10px; max-width: 200px;
+}
+.ds-scope .cal-day-name-text { color: var(--ds-text-2); font-size: 11px; }
+
+.ds-scope .up-card { padding-top: 6px; padding-bottom: 6px; }
+.ds-scope .up-row { min-height: 60px; gap: 12px; padding: 10px 0; }
+.ds-scope .up-name { font-size: 15px; font-weight: 500; }
+.ds-scope .up-total {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  border-top: 1px solid var(--ds-border); margin-top: 4px; padding: 12px 0 8px;
+  font-size: var(--ds-label-size); color: var(--ds-label); text-align: left;
+}
+.ds-scope .up-total .ds-num { color: var(--ds-text); }
+
+.ds-scope .cal-group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 28px 4px 10px; }
+.ds-scope .cal-group-head .slbl { margin: 0; }
+.ds-scope .cal-group-total { display: inline-flex; align-items: baseline; gap: 6px; }
+.ds-scope .rp-wrap { background: var(--ds-surface-1); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); box-shadow: none; margin-bottom: 0; }
+.ds-scope .rp-row { min-height: 64px; gap: 12px; padding: 10px 8px 10px 16px; border-bottom: 1px solid var(--ds-border); }
+.ds-scope .rp-row:hover { background: transparent; }
+/* em pausa: tons secundários em vez de opacidade (texto ≥ 4,5:1, ícone ≥ 3:1);
+   círculo tracejado como a pílula "Pausado" */
+.ds-scope .rp-row.is-paused .ds-icon-box { background: transparent; border: 1px dashed var(--ds-border-strong); color: var(--ds-label); }
+.ds-scope .rp-row.is-paused :is(.rp-name, .rp-amt) { color: var(--ds-text-2); }
+.ds-scope .rp-row.is-paused .rp-sub { color: var(--ds-label); }
+.ds-scope .rp-main {
+  display: flex; flex-direction: column; gap: 2px; align-self: stretch; justify-content: center;
+  background: none; border: none; padding: 0; text-align: left; color: inherit; font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.ds-scope .rp-main:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; border-radius: var(--ds-radius-inner); }
+.ds-scope .rp-name { font-size: 15px; font-weight: 500; color: var(--ds-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-scope .rp-sub { font-size: 12px; color: var(--ds-label); margin: 0; }
+.ds-scope .rp-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.ds-scope .rp-amt { font-family: var(--ds-font); font-weight: 400; color: var(--ds-text); }
+.ds-scope .rp-toggle {
+  position: relative; font-family: var(--ds-font); font-size: 11px; font-weight: 500;
+  min-height: 22px; padding: 0 10px; margin: 0;
+  border-radius: var(--ds-radius-pill); border: 1px solid var(--ds-border-strong);
+  background: transparent; color: var(--ds-text-2);
+}
+.ds-scope .rp-toggle::before { content: ''; position: absolute; inset: -11px -4px; } /* alvo de toque ≥ 44px */
+.ds-scope .rp-toggle[aria-pressed="false"] { color: var(--ds-label); border-style: dashed; }
+.ds-scope .rp-toggle:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+.ds-scope .adel {
+  width: var(--ds-touch); height: var(--ds-touch); border-radius: 50%; opacity: 1; flex-shrink: 0;
+  color: var(--ds-label);
+}
+.ds-scope .adel:hover { color: var(--ds-neg); background: var(--ds-surface-2); }
+.ds-scope .adel:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: -2px; }
+
+/* formulário do pagamento (novo ou a editar) */
+.ds-scope .rp-form { background: var(--ds-surface-2); padding: 16px; border-bottom: 1px solid var(--ds-border); }
+.ds-scope .rp-form-row { gap: 12px; margin-bottom: 12px; }
+.ds-scope .rp-form-row label { font-size: 12px; font-weight: 500; color: var(--ds-label); margin-bottom: 6px; }
+.ds-scope .rp-form-row input, .ds-scope .rp-form-row select {
+  height: var(--ds-touch); font-size: 16px; /* 16px: o iPhone não faz zoom ao focar */
+  padding: 0 12px; border-radius: var(--ds-radius-inner);
+  background: var(--ds-surface-1); color: var(--ds-text); border: 1px solid var(--ds-border-strong);
+  font-family: var(--ds-font);
+}
+.ds-scope .rp-form-row input:focus-visible, .ds-scope .rp-form-row select:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 1px; }
+.ds-scope .rp-icon-opt { width: var(--ds-touch); height: var(--ds-touch); background: var(--ds-surface-1); }
+.ds-scope .rp-icon-opt.on { background: color-mix(in srgb, var(--tone) 16%, var(--ds-surface-1)); border-color: color-mix(in srgb, var(--tone) 55%, transparent); color: var(--tone); }
+.ds-scope .rp-icon-grid { grid-template-columns: repeat(auto-fill, minmax(var(--ds-touch), 1fr)); gap: 8px; }
+.ds-scope .rp-color-grid { gap: 12px; }
+.ds-scope .rp-color-opt { position: relative; width: 32px; height: 32px; border-color: var(--ds-surface-2); }
+.ds-scope .rp-color-opt::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; } /* alvo de toque 44px (caixa interior de 28 + 8 + 8, dentro da borda de 2px); intervalo de 12px, sem sobreposição */
+.ds-scope .rp-form-actions { gap: 8px; margin-top: 4px; }
+.ds-scope .rp-form-actions .aok, .ds-scope .rp-form-actions .acancel {
+  width: auto; height: var(--ds-touch); padding: 0 18px; gap: 6px;
+  border-radius: var(--ds-radius-btn); font-family: var(--ds-font); font-size: 14px; font-weight: 600;
+}
+.ds-scope .rp-form-actions .aok { background: var(--ds-accent); color: var(--ds-on-accent); border-color: transparent; }
+.ds-scope .rp-form-actions .acancel { background: transparent; color: var(--ds-text-2); }
+.ds-scope .rp-wrap .ar-add { min-height: 52px; }
+.ds-scope .rp-wrap .ds-state { padding: 28px 16px 12px; }
+
+@media (max-width: 540px) {
+  .ds-scope .cal-day { min-height: 46px; }
+  .ds-scope .cal-num { width: 26px; height: 26px; font-size: 13px; }
+}
+@media (min-width: 1024px) {
+  .ds-scope .cal-card { padding: 24px; }
+  .ds-scope .cal-day { min-height: 96px; padding: 8px 10px; }
+  /* número do dia centrado na célula, com o cabeçalho e os nomes por baixo
+     também centrados (sem vazio à direita de "Dom") */
+  .ds-scope .cal-day { align-items: center; }
+  .ds-scope .cal-head { text-align: center; }
+  .ds-scope .cal-day-name-row { justify-content: center; }
+  /* 7 colunas iguais: os nomes compridos cortam com reticências em vez de alargar a coluna */
+  .ds-scope .cal-head, .ds-scope .cal-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .ds-scope .cal-day, .ds-scope .cal-day-names, .ds-scope .cal-day-name-row { min-width: 0; }
+  .ds-scope .cal-head > div { padding: 4px 0; }
+  .ds-scope .cal-num { width: 30px; height: 30px; }
+  .ds-scope .rp-row { padding-left: 24px; }
+  .ds-scope .rp-form { padding: 24px; }
+}
+
+/* ── Investimentos ── */
+.ds-scope.inv-screen { padding-bottom: var(--fab-clearance); }
+.ds-scope .inv-dist { margin-top: 8px; }
+.ds-scope .inv-dist .ds-tabs { margin-bottom: 16px; }
+.ds-scope .inv-dist .catlist { margin-bottom: 0; }
+.ds-scope .inv-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin: 0 4px 0 2px; }
+.ds-scope .inv-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 28px 4px 10px; }
+.ds-scope .inv-section-head .slbl { margin: 0; }
+.ds-scope .inv-indices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-gap); }
+.ds-scope .inv-index { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; min-width: 0; }
+.ds-scope .inv-index .ds-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-scope .inv-index-price { color: var(--ds-text); }
+.ds-scope .inv-index-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.ds-scope .inv-index-empty { font-size: 14px; color: var(--ds-label); }
+.ds-scope .inv-cash .an { color: var(--ds-text-2); }
+.ds-scope .ar2-conv.pos { color: var(--ds-pos); }
+.ds-scope .ar2-conv.neg { color: var(--ds-neg); }
+@media (max-width: 540px) {
+  .ds-scope .inv-indices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .ds-scope .inv-index { padding: var(--ds-pad); }
+}
+
+/* ── Detalhe de uma posição ── */
+.ds-scope.pos-screen { padding-bottom: var(--fab-clearance); }
+.ds-scope .pos-value-input { font-family: var(--ds-font); font-weight: 200; font-size: 40px; height: 56px; }
+.ds-scope .pos-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--ds-gap); }
+.ds-scope .pos-stats .ds-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ds-scope .pos-form { display: grid; gap: 14px; }
+.ds-scope .pos-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ds-scope .pos-field-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.ds-scope .pos-form .ani, .ds-scope .pos-form .atype, .ds-scope .pos-form .acur, .ds-scope .pos-name-btn {
+  width: 100%; height: var(--ds-touch); font-size: 16px; /* 16px: sem zoom no iPhone */
+  padding: 0 12px; border-radius: var(--ds-radius-inner);
+  background: var(--ds-surface-2); color: var(--ds-text); border: 1px solid var(--ds-border-strong);
+  font-family: var(--ds-font); text-align: left;
+}
+.ds-scope .pos-form :is(.ani, .atype, .acur, .pos-name-btn):focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 1px; }
+.ds-scope .pos-actions { display: grid; gap: 10px; margin-top: 24px; }
+.ds-scope .pos-delete { background: transparent; color: var(--ds-neg); border-color: transparent; }
+.ds-scope .pos-delete:hover { background: var(--ds-neg-soft); }
+.ds-scope.pos-screen .catlist-row { min-height: 48px; }
+@media (min-width: 1024px) {
+  .ds-scope .pos-actions { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+}
+
+/* ── Histórico ── */
+.ds-scope.hist-screen { padding-bottom: var(--fab-clearance); }
+.ds-scope .hist-new { padding-top: 4px; }
+.ds-scope .hist-new .ds-tabs { margin-bottom: 16px; }
+.ds-scope .hist-new .txn-form { background: none; box-shadow: none; border-radius: 0; padding: 0; margin: 0; gap: 14px 12px; }
+.ds-scope .fld label { font-size: 12px; font-weight: 500; color: var(--ds-label); letter-spacing: 0; }
+.ds-scope .fld input, .ds-scope .fld select {
+  background: var(--ds-surface-2); color: var(--ds-text); border: 1px solid var(--ds-border-strong);
+  font-family: var(--ds-font);
+}
+.ds-scope .fld input:focus-visible, .ds-scope .fld select:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 1px; }
+.ds-scope .fld input::placeholder { color: var(--ds-label); }
+.ds-scope .hist-new .ds-btn { margin-top: 4px; }
+
+.ds-scope .hist-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 28px 4px 10px; }
+.ds-scope .hist-head .slbl { margin: 0; }
+.ds-scope .hist-count { font-variant-numeric: tabular-nums; color: var(--ds-text-2); margin-left: 4px; }
+.ds-scope .hist-filter {
+  height: var(--ds-touch); padding: 0 30px 0 14px; font-size: 16px; font-family: var(--ds-font); /* 16px: sem zoom no iPhone */
+  border-radius: var(--ds-radius-pill); border: 1px solid var(--ds-border-strong);
+  background-color: var(--ds-surface-1); color: var(--ds-text);
+}
+.ds-scope .hist-filter:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+
+.ds-scope .day-group { margin-bottom: 20px; }
+.ds-scope .day-group-lbl { font-size: var(--ds-label-size); font-weight: 500; color: var(--ds-label); margin: 0 4px 8px; letter-spacing: 0; }
+.ds-scope .tbl { background: var(--ds-surface-1); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); box-shadow: none; }
+.ds-scope .tr { border-left: none; border-bottom: 1px solid var(--ds-border); }
+.ds-scope .tr:last-child { border-bottom: none; }
+.ds-scope .tr:hover { background: transparent; }
+.ds-scope .tr.txn-tr { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+/* linha tocável: ícone, nome e valor (abre a edição) */
+.ds-scope .txn-open {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; min-height: 60px; padding: 10px 16px 10px 14px;
+  background: none; border: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--ds-dur) var(--ds-ease);
+}
+.ds-scope .txn-open:active, .ds-scope .txn-tr.is-open .txn-open { background: var(--ds-surface-2); }
+.ds-scope .txn-open:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: -2px; border-radius: inherit; }
+.ds-scope .txn-main { display: flex; flex-direction: column; min-width: 0; }
+.ds-scope .txn-tr .tn, .ds-scope .txn-tr .tc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-scope .txn-tr .ta { white-space: nowrap; font-size: 15px; }
+.ds-scope .txn-tr > .xbtn, .ds-scope .txn-btn-slot { display: none; }
+.ds-scope .tbl > .tr:first-child .txn-open { border-radius: var(--ds-radius-card) var(--ds-radius-card) 0 0; }
+.ds-scope .tbl > .tr:last-child .txn-open { border-radius: 0 0 var(--ds-radius-card) var(--ds-radius-card); }
+.ds-scope .tbl > .tr:only-child .txn-open { border-radius: var(--ds-radius-card); }
+.ds-scope .tbl > .tr.is-open .txn-open { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.ds-scope .tbl > .tr:last-child .txn-actions { border-radius: 0 0 var(--ds-radius-card) var(--ds-radius-card); }
+
+/* opções de um movimento que não se edita */
+.ds-scope .txn-actions { display: grid; gap: 8px; padding: 4px 16px 16px; background: var(--ds-surface-2); }
+.ds-scope .txn-actions-note { font-size: 12px; color: var(--ds-label); }
+/* "Apagar transação": dentro da edição, em vermelho, com confirmação */
+.ds-scope .txn-edit-del {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: var(--ds-touch); margin-top: 8px;
+  border: none; border-radius: var(--ds-radius-btn); background: transparent;
+  color: var(--ds-neg); font-family: var(--ds-font); font-size: 14px; font-weight: 600;
+}
+.ds-scope .txn-edit-del:hover { background: var(--ds-neg-soft); }
+.ds-scope .txn-edit-del:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+
+/* edição: Categoria a toda a largura; Valor e Moeda (estreita) lado a lado;
+   Data e Conta lado a lado — nenhum campo fica sozinho numa linha */
+.ds-scope .txn-edit .txn-edit-row-amt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 112px; }
+.ds-scope .txn-edit .txn-edit-row-when { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+@media (max-width: 540px) {
+  .ds-scope .txn-edit .txn-edit-row-amt { grid-template-columns: minmax(0, 1fr) 96px; }
+  .ds-scope .txn-edit .txn-edit-row-amt .txn-edit-cat { grid-column: 1 / -1; }
+  .ds-scope .txn-edit .txn-edit-row-when { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.ds-scope .txn-tr .txn-icon { margin-right: 2px; }
+.ds-scope .tn { font-size: 15px; font-weight: 500; color: var(--ds-text); }
+.ds-scope .tc { font-size: 12px; color: var(--ds-label); }
+.ds-scope .td { font-family: var(--ds-font); font-size: 12px; color: var(--ds-label); }
+.ds-scope .ta { font-family: var(--ds-font); font-size: 15px; font-weight: 400; color: var(--ds-text); }
+.ds-scope .ta.pos { color: var(--ds-pos); }
+.ds-scope .ta.neg { color: var(--ds-text); }
+.ds-scope .ta.pos .money-dec, .ds-scope .ta.pos .money-cur { color: var(--ds-pos-dim); }
+.ds-scope .txn-tr .xbtn {
+  position: relative; width: 32px; height: 32px; border-radius: 50%;
+  color: var(--ds-label);
+}
+.ds-scope .txn-tr .xbtn::before { content: ''; position: absolute; inset: -6px; } /* alvo de toque 44×44 */
+.ds-scope .txn-tr .xbtn:hover { background: var(--ds-surface-2); color: var(--ds-text); }
+.ds-scope .txn-tr .xbtn--del:hover { color: var(--ds-neg); }
+.ds-scope .txn-tr .xbtn:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 0; }
+.ds-scope .tbl .ds-state { padding: 28px 16px; }
+.ds-scope .txn-edit .rp-form-actions .aok, .ds-scope .txn-edit .rp-form-actions .acancel { height: var(--ds-touch); }
+@media (min-width: 1024px) {
+  /* layout largo: lápis e ✕ à direita; a data já está no cabeçalho do dia */
+  .ds-scope .tr.txn-tr { grid-template-columns: minmax(0, 1fr) 32px 32px; gap: 12px; padding-right: 8px; align-items: center; }
+  .ds-scope .txn-tr > .xbtn, .ds-scope .txn-btn-slot { display: flex; }
+  .ds-scope .txn-open { grid-template-columns: auto minmax(0, 1fr) minmax(0, 220px) auto; gap: 14px; padding-left: 20px; padding-right: 8px; }
+  .ds-scope .txn-main { display: contents; }
+  .ds-scope .tr.txn-tr .txn-date { display: none; }
+  .ds-scope .tbl > .tr .txn-open { border-radius: 0; }
+  .ds-scope .txn-actions { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+  .ds-scope .txn-actions .txn-edit-del { width: auto; margin: 0; padding: 0 16px; }
+  .ds-scope .txn-tr .tc { margin-top: 0; }
+}
+
+/* ── Definições (folha) ──
+   A folha é de nível 1; cada grupo é um cartão de nível 2 com linhas de
+   ≥ 52px e separadores só entre linhas. */
+/* (moldura: ver "Folhas e janelas" no fim do ficheiro) */
+
+.ds-scope.set-screen { font-family: var(--ds-font); color: var(--ds-text); padding-bottom: 8px; }
+.ds-scope.set-screen .slbl { display: block; margin: 24px 4px 8px; }
+.ds-scope.set-screen .set-groups > .slbl:first-child { margin-top: 4px; }
+
+.ds-scope .set-card {
+  background: var(--ds-surface-2); border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-card); overflow: hidden;
+}
+.ds-scope .set-card--open-bottom { border-bottom: none; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.ds-scope .set-card--open-top { border-top: 1px solid var(--ds-border); border-top-left-radius: 0; border-top-right-radius: 0; }
+.ds-scope .set-card--last { margin-top: 24px; }
+
+.ds-scope .set-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 52px; padding: 8px 16px; width: 100%;
+  background: none; border: none; color: inherit; font: inherit; text-align: left;
+}
+.ds-scope .set-row + .set-row { border-top: 1px solid var(--ds-border); }
+.ds-scope .set-row--stack { align-items: center; padding-top: 12px; padding-bottom: 12px; }
+.ds-scope .set-row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ds-scope .set-row-label { font-size: 15px; font-weight: 500; color: var(--ds-text); }
+.ds-scope .set-row-meta { font-size: 12px; line-height: 1.4; color: var(--ds-label); }
+.ds-scope .set-warn { color: var(--ds-neg); }
+.ds-scope .set-rate { font-size: 15px; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ds-text); }
+
+/* pílulas dentro de um cartão de nível 2: a opção ativa desce ao nível 1 */
+.ds-scope .set-card .ds-pills { margin: -6px -6px -6px 0; }
+.ds-scope .set-row--field, .ds-scope .set-row:has(.set-select) { padding-top: 4px; padding-bottom: 4px; }
+.ds-scope .set-row:has(.set-select) { padding-right: 8px; }
+.ds-scope .set-row--field { padding-right: 8px; }
+.ds-scope .set-card .ds-pill[aria-pressed="true"] .ds-pill-face { background: var(--ds-surface-1); box-shadow: inset 0 0 0 1px var(--ds-border-strong); }
+
+.ds-scope .set-select, .ds-scope .set-input {
+  height: 44px; min-width: 96px; padding: 0 12px; font-size: 16px; font-family: var(--ds-font);
+  border-radius: var(--ds-radius-inner); border: 1px solid var(--ds-border-strong); background-color: var(--ds-surface-1); color: var(--ds-text);
+}
+.ds-scope .set-input { width: 120px; text-align: right; font-variant-numeric: tabular-nums; }
+.ds-scope .set-select:focus-visible, .ds-scope .set-input:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 1px; }
+
+.ds-scope .set-link { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background var(--ds-dur) var(--ds-ease); }
+.ds-scope .set-link:active, .ds-scope .set-link:hover { background: color-mix(in oklab, var(--ds-text) 4%, transparent); }
+.ds-scope .set-link:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: -2px; border-radius: inherit; }
+.ds-scope .set-chev { color: var(--ds-label); flex-shrink: 0; }
+.ds-scope .set-link--danger { justify-content: center; }
+.ds-scope .set-link--danger .set-row-label { color: var(--ds-neg); }
+
+/* Interruptor: a mesma caixa de seleção, com aspeto de interruptor */
+.ds-switch {
+  appearance: none; -webkit-appearance: none; flex-shrink: 0; position: relative; margin: 0;
+  width: 44px; height: 26px; border-radius: var(--ds-radius-pill); cursor: pointer;
+  background: var(--ds-border-strong); transition: background var(--ds-dur) var(--ds-ease);
+}
+.ds-switch::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--ds-text); transition: transform var(--ds-dur) var(--ds-ease);
+}
+.ds-switch:checked { background: var(--ds-accent); }
+.ds-switch:checked::after { transform: translateX(18px); background: var(--ds-on-accent); }
+.ds-switch:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+.ds-scope .set-switch-row { cursor: pointer; }
+
+/* Bancos (Open Banking) dentro das Definições */
+.ds-scope.set-screen .bank-head { margin: 24px 4px 8px; }
+.ds-scope.set-screen .bank-head .slbl { margin: 0; }
+.ds-scope.set-screen .card.bank-conn {
+  background: var(--ds-surface-2); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card);
+  box-shadow: none; padding: 16px; gap: 12px; margin-bottom: 12px;
+}
+.ds-scope.set-screen .bank-conn-name { font-size: 15px; font-weight: 500; color: var(--ds-text); }
+.ds-scope.set-screen .bank-conn-status { color: var(--ds-text-2); font-size: 12px; }
+.ds-scope.set-screen .bank-conn-exp, .ds-scope.set-screen .bank-acc-meta, .ds-scope.set-screen .own-rule-meta { color: var(--ds-label); font-size: 12px; }
+.ds-scope.set-screen .bank-warn, .ds-scope.set-screen .bank-err, .ds-scope.set-screen .acc-err { color: var(--ds-neg); }
+.ds-scope.set-screen .bank-acc { border-top: 1px solid var(--ds-border); padding-top: 12px; }
+.ds-scope.set-screen .bank-acc-name { font-size: 15px; color: var(--ds-text); }
+.ds-scope.set-screen .bank-acc-bal { font-family: var(--ds-font); font-size: 15px; color: var(--ds-text); }
+.ds-scope.set-screen .own-rule { border-bottom: 1px solid var(--ds-border); padding: 10px 0; }
+.ds-scope.set-screen .bank-form { gap: 6px; }
+.ds-scope.set-screen .bank-form .bl { font-size: 12px; font-weight: 500; color: var(--ds-label); margin-top: 6px; }
+.ds-scope.set-screen .bank-form .bl:first-child { margin-top: 0; }
+.ds-scope.set-screen .bi {
+  height: 44px; padding: 0 12px; font-size: 16px; font-family: var(--ds-font);
+  border-radius: var(--ds-radius-inner); border: 1px solid var(--ds-border-strong); background-color: var(--ds-surface-1); color: var(--ds-text);
+}
+.ds-scope.set-screen textarea.bi { height: auto; padding: 10px 12px; }
+.ds-scope.set-screen .bi:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 1px; }
+.ds-scope.set-screen .bank-btn {
+  min-height: 40px; padding: 0 16px; border-radius: var(--ds-radius-pill); font-family: var(--ds-font); font-weight: 500;
+  border: 1px solid var(--ds-border-strong); color: var(--ds-text); background: transparent; position: relative;
+}
+.ds-scope.set-screen .bank-btn::before { content: ''; position: absolute; inset: -2px 0; } /* alvo de toque 44px */
+.ds-scope.set-screen .bank-btn--accent { background: var(--ds-accent); border-color: var(--ds-accent); color: var(--ds-on-accent); }
+.ds-scope.set-screen .bank-btn--danger { color: var(--ds-neg); border-color: color-mix(in oklab, var(--ds-neg) 45%, transparent); }
+.ds-scope.set-screen .bank-btn:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+.ds-scope.set-screen .bank-head .bank-btn--accent { background: transparent; border-color: var(--ds-border-strong); color: var(--ds-text); }
+.ds-scope.set-screen .bank-note {
+  background: var(--ds-surface-2); border: 1px solid var(--ds-border); color: var(--ds-text-2);
+  border-radius: var(--ds-radius-inner); font-size: 13px;
+}
+.ds-scope.set-screen .sheet-link {
+  min-height: 52px; padding: 8px 16px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card);
+  background: var(--ds-surface-2); color: var(--ds-accent); font-family: var(--ds-font); font-size: 15px; font-weight: 500;
+}
+.ds-scope.set-screen .sheet-link:disabled { opacity: 0.5; }
+.ds-scope.set-screen .sheet-link:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+@media (min-width: 1024px) {
+  .ds-scope .set-row { padding-left: 24px; padding-right: 24px; }
+  .ds-scope.set-screen .card.bank-conn { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-switch, .ds-switch::after { transition: none; }
+}
+
+/* ── Onboarding: login, criar conta, código por email e primeiro acesso ── */
+.ds-scope.auth-screen { font-family: var(--ds-font); color: var(--ds-text); }
+.ds-scope .auth-card { max-width: 400px; }
+.ds-scope .app-logo { margin-bottom: 32px; }
+.ds-scope .app-logo svg { box-shadow: none; outline: 1px solid var(--ds-border); outline-offset: -1px; }
+.ds-scope .app-logo-name { font-family: var(--ds-font); font-size: 17px; font-weight: 600; color: var(--ds-text); }
+.ds-scope .auth-title { font-family: var(--ds-font); font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 10px; color: var(--ds-text); }
+.ds-scope .auth-subtitle { font-size: 15px; line-height: 1.5; color: var(--ds-text-2); margin-bottom: 32px; }
+.ds-scope .auth-subtitle strong { color: var(--ds-text); font-weight: 500; }
+.ds-scope .auth-field-label { font-size: 12px; font-weight: 500; color: var(--ds-label); letter-spacing: 0; margin-bottom: 8px; }
+.ds-scope .auth-field-label--next { margin-top: 18px; }
+
+.ds-scope .auth-input {
+  height: 52px; padding: 0 16px; font-size: 16px; font-family: var(--ds-font);
+  background-color: var(--ds-surface-1); color: var(--ds-text);
+  border: 1px solid var(--ds-border-strong); border-radius: var(--ds-radius-inner);
+  transition: border-color var(--ds-dur) var(--ds-ease);
+}
+.ds-scope .auth-input::placeholder { color: var(--ds-label); }
+.ds-scope .auth-input:focus-visible { outline: none; border-color: var(--ds-accent); box-shadow: 0 0 0 3px var(--ds-accent-soft); }
+.ds-scope .auth-input.error { border-color: var(--ds-neg); }
+.ds-scope .auth-input:disabled { opacity: 0.6; }
+.ds-scope select.auth-input {
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ds-label) 50%),
+    linear-gradient(135deg, var(--ds-label) 50%, transparent 50%);
+}
+.ds-scope .auth-error { color: var(--ds-neg); font-size: 13px; margin-top: 10px; }
+.ds-scope .auth-hint { color: var(--ds-label); font-size: 12px; }
+
+.ds-scope .auth-submit { margin-top: 24px; min-height: 52px; font-size: 16px; }
+.ds-scope .auth-demo-btn, .ds-scope .auth-secondary-btn { margin-top: 12px; min-height: 48px; height: auto; font-size: 15px; font-weight: 500; color: var(--ds-text); border-color: var(--ds-border-strong); border-radius: var(--ds-radius-pill); }
+.ds-scope .auth-secondary-btn:hover:not(:disabled) { border-color: var(--ds-border-strong); color: var(--ds-text); background: var(--ds-surface-1); }
+.ds-scope .auth-switch { margin-top: 28px; font-size: 14px; color: var(--ds-label); }
+.ds-scope .auth-inline-link {
+  position: relative; color: var(--ds-accent); font-family: var(--ds-font); font-size: inherit; font-weight: 500;
+  text-decoration: none; padding: 0 2px;
+}
+.ds-scope .auth-inline-link::after { content: ''; position: absolute; inset: -12px -6px; } /* alvo de toque ≥ 44px */
+.ds-scope .auth-inline-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ds-scope .auth-inline-link:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; border-radius: var(--ds-radius-inner); }
+
+/* código de 6 dígitos */
+.ds-scope .otp-row { gap: 8px; margin: 0 0 4px; }
+.ds-scope .otp-box {
+  max-width: 56px; aspect-ratio: 6 / 7; padding: 0;
+  font-family: var(--ds-font); font-size: 26px; font-weight: 300;
+  background: var(--ds-surface-1); color: var(--ds-text);
+  border: 1px solid var(--ds-border-strong); border-radius: var(--ds-radius-inner);
+  caret-color: var(--ds-accent);
+}
+.ds-scope .otp-box:focus-visible { outline: none; border-color: var(--ds-accent); box-shadow: 0 0 0 3px var(--ds-accent-soft); }
+.ds-scope .otp-box.error { border-color: var(--ds-neg); }
+.ds-scope .otp-box:disabled { opacity: 0.5; }
+.ds-scope .auth-verifying { color: var(--ds-label); font-size: 13px; margin-top: 12px; }
+.ds-scope .auth-resend { color: var(--ds-accent); font-family: var(--ds-font); font-size: 14px; margin-top: 12px; padding: 10px 0; }
+.ds-scope .auth-resend:disabled { color: var(--ds-label); }
+.ds-scope .auth-resend:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; border-radius: var(--ds-radius-inner); }
+
+/* primeiro acesso: uma conta por cartão */
+.ds-scope .auth-form-card { margin-bottom: 12px; padding: 16px; }
+.ds-scope .auth-form-card-head { font-size: 12px; font-weight: 500; color: var(--ds-label); margin-bottom: 12px; }
+.ds-scope .auth-form-card .auth-input { background-color: var(--ds-surface-2); }
+.ds-scope .auth-icon-btn { color: var(--ds-label); }
+.ds-scope .auth-icon-btn:hover:not(:disabled) { color: var(--ds-neg); background: var(--ds-surface-2); }
+.ds-scope .auth-icon-btn:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: -2px; }
+.ds-scope .auth-field-row { gap: 12px; }
+.ds-scope .auth-affix { font-family: var(--ds-font); color: var(--ds-label); height: 52px; }
+.ds-scope .auth-input.amount { font-family: var(--ds-font); font-variant-numeric: tabular-nums; }
+@media (min-width: 1024px) {
+  .ds-scope .auth-form-card { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-scope .auth-input { transition: none; }
+}
+
+/* Primeiro banco: estado vazio com o botão principal */
+.ds-scope.set-screen .bank-first { align-items: stretch; gap: 4px; }
+.ds-scope.set-screen .bank-first .ds-state { padding: 8px 8px 12px; }
+.ds-scope.set-screen .bank-first-btn { width: 100%; min-height: 48px; }
+
+/* Lista a carregar (esqueleto) */
+.ds-list-loading-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 16px; border-bottom: 1px solid var(--ds-border); }
+.ds-list-loading-row:last-child { border-bottom: none; }
+.ds-list-loading-text { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+
+/* ── Folhas e janelas (BottomSheet e a nova transação) ──
+   Fundo de nível 1, raio de 20px em cima, pega no iPhone, título, ✕ com alvo
+   de 44px. A partir de 640px: janela central de 480px. Com o teclado aberto
+   (--ds-kb, ver useKeyboardInset) a folha sobe para cima dele e encolhe. */
+.sheet-bg, .modal-bg { padding-bottom: var(--ds-kb, 0px); }
+.sheet, .modal {
+  background: var(--ds-surface-1); color: var(--ds-text); font-family: var(--ds-font);
+  border: 1px solid var(--ds-border); border-bottom: none;
+  border-radius: var(--ds-radius-card) var(--ds-radius-card) 0 0;
+  max-height: min(88vh, calc(100dvh - var(--ds-kb, 0px) - env(safe-area-inset-top) - 16px));
+  padding-bottom: max(16px, calc(env(safe-area-inset-bottom) + 20px - var(--ds-kb, 0px)));
+}
+.modal { padding-top: 0; gap: 14px; }
+.sheet-handle::before { background: var(--ds-border-strong); }
+.modal-handle { cursor: default; margin-bottom: -10px; }
+.sheet-top { grid-template-columns: 44px 1fr 44px; margin-bottom: 16px; }
+.sheet-title, .modal-title { font-family: var(--ds-font); font-size: 17px; font-weight: 600; color: var(--ds-text); }
+.sheet-close, .mclose {
+  position: relative; width: 32px; height: 32px; justify-self: end; border: none; border-radius: 50%;
+  background: var(--ds-surface-2); color: var(--ds-text-2); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.sheet-close::before, .mclose::before { content: ''; position: absolute; inset: -6px; } /* alvo de toque 44px */
+.sheet-close:hover, .mclose:hover { color: var(--ds-text); }
+.sheet-close:focus-visible, .mclose:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+@media (min-width: 640px) {
+  .sheet, .modal { border-bottom: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); max-width: 480px; box-shadow: var(--ds-shadow-pop); }
+  .sheet.sheet--wide { max-width: 480px; }
+  .sheet, .modal { padding-top: 20px; }
+  .modal-handle { display: none; }
+}
+@media (min-width: 1024px) {
+  .sheet, .modal { padding-left: 24px; padding-right: 24px; }
+}
+
+/* Campos dentro das folhas: 44px de altura e letra de 16px (sem zoom no iPhone) */
+.ds-scope .mrow { gap: 8px; }
+.ds-scope .mrow label { font-size: 12px; font-weight: 500; color: var(--ds-label); letter-spacing: 0; }
+.ds-scope .mrow input, .ds-scope .mrow select {
+  height: 44px; font-size: 16px; font-family: var(--ds-font); padding: 0 14px;
+  background-color: var(--ds-surface-2); color: var(--ds-text); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-radius-inner);
+}
+.ds-scope .mrow input:focus-visible, .ds-scope .mrow select:focus-visible { outline: none; border-color: var(--ds-accent); box-shadow: 0 0 0 3px var(--ds-accent-soft); }
+.ds-scope .mrow input::placeholder { color: var(--ds-label); }
+.ds-scope .qm-err, .ds-scope .neg-warn { color: var(--ds-neg); font-size: 13px; margin-top: 0; }
+.ds-scope .modal-primary { min-height: 50px; font-size: 16px; }
+
+/* Nova transação: valor grande e fino com a moeda à esquerda (o par Valor + Moeda) */
+.ds-scope .mamt-wrap { height: 72px; padding: 0 16px; gap: 6px; background: var(--ds-surface-2); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-radius-inner); }
+.ds-scope .mamt-wrap:focus-within { border-color: var(--ds-accent); box-shadow: 0 0 0 3px var(--ds-accent-soft); }
+.ds-scope .mrow .mamt-cur {
+  height: 44px; width: auto; min-width: 64px; padding: 0 22px 0 12px; font-size: 16px; font-weight: 500;
+  background-color: var(--ds-surface-1); color: var(--ds-text-2); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-radius-pill);
+}
+.ds-scope .mrow .mamt, .ds-scope .bud-total .mamt {
+  height: 64px; padding: 0; font-family: var(--ds-font); font-size: 40px; font-weight: 300; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums; background: none; border: none; box-shadow: none; color: var(--ds-text);
+}
+.ds-scope .mrow .mamt:focus-visible, .ds-scope .bud-total .mamt:focus-visible { box-shadow: none; }
+
+/* Passo 2: escolher a conta */
+.ds-scope .step-title { font-size: 12px; font-weight: 500; color: var(--ds-label); margin: 6px 4px 0; }
+.ds-scope .acct-pick-list { gap: 0; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface-2); overflow-y: auto; }
+.ds-scope .acct-pick-row {
+  gap: 12px; min-height: 56px; padding: 10px 14px; border: none; border-radius: 0; background: transparent;
+  border-bottom: 1px solid var(--ds-border); font-family: var(--ds-font); color: var(--ds-text);
+}
+.ds-scope .acct-pick-row:last-child { border-bottom: none; }
+.ds-scope .acct-pick-row.on { background: var(--ds-accent-soft); box-shadow: inset 3px 0 0 var(--ds-accent); }
+.ds-scope .acct-pick-row:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: -2px; }
+.ds-scope .acct-pick-name { font-size: 15px; color: var(--ds-text); }
+.ds-scope .acct-pick-sub { font-size: 12px; color: var(--ds-label); }
+.ds-scope .acct-pick-val { font-family: var(--ds-font); font-size: 14px; color: var(--ds-text-2); }
+.ds-scope .transfer-sent { font-size: 14px; color: var(--ds-text-2); }
+.ds-scope .transfer-sent > span { font-family: var(--ds-font); color: var(--ds-text); }
+.ds-scope .conv-line { font-size: 12px; color: var(--ds-label); line-height: 1.4; }
+.ds-scope .conv-input-wrap { height: 44px; background: var(--ds-surface-2); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-radius-inner); padding: 0 14px; color: var(--ds-text-2); }
+.ds-scope .conv-input-wrap input { height: 42px; border: none; background: none; padding: 0; font-family: var(--ds-font); font-size: 16px; font-variant-numeric: tabular-nums; color: var(--ds-text); }
+.ds-scope .step-actions { gap: 10px; margin-top: 4px; }
+.ds-scope .step-back-btn { width: 50px; min-height: 50px; padding: 0; flex-shrink: 0; }
+
+/* Formulários dentro das folhas (acc-add-row): sem caixa própria (a folha já
+   é o cartão), duas colunas, campos de 44px/16px. As larguras de cada campo
+   vêm de cada folha (gridColumn em linha); as do formulário de conta do
+   Património (nth-of-type) não se aplicam aqui. */
+.sheet .acc-add-row { background: none; border: none; border-radius: 0; padding: 0; margin: 0; gap: 14px 12px; align-items: end; }
+.sheet .acc-add-row > div:nth-of-type(1), .sheet .acc-add-row > div:nth-of-type(4) { grid-column: auto; }
+.sheet .acc-add-row label { display: block; font-size: 12px; font-weight: 500; color: var(--ds-label); margin-bottom: 8px; }
+.sheet .acc-add-row input, .sheet .acc-add-row select, .sheet .acc-add-row textarea, .sheet .bud-grid .bi {
+  width: 100%; padding: 0 14px; font-family: var(--ds-font); font-size: 16px;
+  background-color: var(--ds-surface-2); color: var(--ds-text); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-radius-inner);
+}
+.sheet .acc-add-row textarea { padding: 10px 14px; min-height: 88px; line-height: 1.4; }
+.sheet .acc-add-row input:focus-visible, .sheet .acc-add-row select:focus-visible, .sheet .acc-add-row textarea:focus-visible, .sheet .bud-grid .bi:focus-visible { outline: none; border-color: var(--ds-accent); box-shadow: 0 0 0 3px var(--ds-accent-soft); }
+.sheet .acc-add-row input[type="checkbox"] { width: auto; height: auto; accent-color: var(--ds-accent); }
+.sheet .acc-add-row .acc-err, .sheet .acc-add-row .neg-warn { font-size: 13px; }
+
+/* Botão principal das folhas: champanhe, em pílula */
+.ds-scope .msave {
+  min-height: 50px; height: auto; margin-top: 20px; border-radius: var(--ds-radius-pill);
+  background: var(--ds-accent); color: var(--ds-on-accent); font-family: var(--ds-font); font-size: 16px; font-weight: 600;
+  transition: transform 120ms var(--ds-ease), opacity var(--ds-dur) var(--ds-ease);
+}
+.ds-scope .msave:active { background: var(--ds-accent-hover); transform: scale(0.98); }
+.ds-scope .msave:disabled { opacity: 0.45; }
+.ds-scope .msave:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 3px; }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   iPad (640–1023px e horizontal) — correções da verificação no iPad
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* Disponível: Histórico e Categorias empilhados, cada um com a largura toda
+   (os nomes das categorias deixam de cortar). Até 540px já ficavam
+   empilhados (regra do telemóvel); daqui até 1023px também. */
+@media (min-width: 541px) and (max-width: 1023px) {
+  .ds-scope .g2 { grid-template-columns: minmax(0, 1fr); }
+}
+/* Disponível: as 4 estatísticas ocupam a largura toda. Abaixo de 640px
+   continuam a deslizar como antes. */
+@media (min-width: 640px) {
+  .ds-scope .stats-scroll { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+  .ds-scope .stat-card { min-width: 0; }
+}
+
+/* Investimentos sem posições: o estado vazio fica a meio do ecrã. */
+@media (min-width: 640px) {
+  .ds-scope.inv-screen:has(> .ds-state:only-child) {
+    display: flex; align-items: center; justify-content: center;
+    min-height: calc(100dvh - 212px); /* ≈ 2 × altura do topo: estado a meio do ecrã, sem criar scroll */
+    padding-bottom: 0;
+  }
+}
+
+/* Património: todas as linhas partilham as mesmas colunas (subgrid), por
+   isso a coluna do valor tem a largura do maior valor e os mini-gráficos
+   começam todos no mesmo sítio. */
+@supports (grid-template-columns: subgrid) {
+  .ds-scope .patrim-breakdown { display: grid; grid-template-columns: minmax(0, 1fr) 56px max-content; column-gap: 12px; }
+  .ds-scope .patrim-breakdown-row { grid-column: 1 / -1; grid-template-columns: subgrid; }
+  @media (min-width: 1024px) {
+    .ds-scope .patrim-breakdown { grid-template-columns: minmax(0, 1fr) 120px max-content; column-gap: 24px; }
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Folhas — grupo 2: bens e dívidas (AssetSheet, DebtSheet, "Adicionar")
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* Guardar fixo no fundo da folha enquanto o formulário passa por baixo; o
+   que vem depois (histórico, apagar) aparece ao deslizar até ao fim. */
+.sheet .sheet-save {
+  position: sticky; bottom: 0; z-index: 1;
+  margin-top: 8px; padding-top: 12px;
+  background: linear-gradient(to bottom, transparent 0, var(--ds-surface-1) 12px);
+}
+.sheet .sheet-save .msave { margin-top: 0; }
+
+/* erros a toda a largura do formulário */
+.sheet .acc-add-row .acc-err { grid-column: 1 / -1; font-size: 13px; }
+
+/* textos de ajuda e caixa "pago a partir de" */
+.ds-scope .asset-paid-hint { font-size: 12px; color: var(--ds-label); line-height: 1.5; margin-top: -4px; }
+.ds-scope .asset-paid-info {
+  margin-top: 16px; padding: 12px 14px; border-radius: var(--ds-radius-inner);
+  background: var(--ds-surface-2); color: var(--ds-text-2); font-size: 13px; line-height: 1.6;
+}
+
+/* caixa de seleção ("Paguei a partir de uma conta", "Criar pagamento
+   recorrente"): linha de 44px, caixa de 20px em champanhe */
+.sheet .acc-add-row .asset-paid-toggle {
+  display: flex; align-items: center; gap: 12px; min-height: var(--ds-touch);
+  margin: 0; font-size: 15px; font-weight: 400; color: var(--ds-text); cursor: pointer;
+}
+.sheet .acc-add-row .asset-paid-toggle input[type="checkbox"] {
+  width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: var(--ds-accent); /* cantos nativos: sem raio fora da escala */
+}
+
+/* bem: evolução do valor */
+.ds-scope .asset-chart, .ds-scope .prev-stat, .sheet .bud-chart { margin-bottom: 20px; padding: 14px 16px 12px; border-radius: var(--ds-radius-inner); background: var(--ds-surface-2); }
+.ds-scope .asset-chart .cl { margin-bottom: 10px; }
+.ds-scope .asset-chart .sparkline-line { stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-scope .asset-chart .sparkline-area { fill: var(--ds-accent); opacity: 0.1; }
+.ds-scope .asset-chart-axis { font-size: 11px; color: var(--ds-label); margin-top: 8px; font-variant-numeric: tabular-nums; }
+
+/* dívida: resumo "Em dívida hoje" */
+.ds-scope .debt-summary { gap: 8px; margin-bottom: 20px; padding: 14px 16px; border-radius: var(--ds-radius-inner); background: var(--ds-surface-2); }
+.ds-scope .debt-summary .cv { font-family: var(--ds-font); font-size: 28px; font-weight: 300; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.ds-scope .debt-summary .cv.neg { color: var(--ds-neg); }
+.ds-scope .debt-summary .cv.neg .money-dec, .ds-scope .debt-summary .cv.neg .money-cur { color: var(--ds-neg-dim); }
+.ds-scope .debt-summary-meta { font-size: 13px; color: var(--ds-text-2); line-height: 1.5; }
+
+/* bem: histórico de valor (lista sem fundo próprio dentro da folha) */
+.sheet .slbl { display: block; margin: 24px 4px 10px; }
+.sheet .catlist { background: transparent; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-inner); margin-bottom: 0; }
+.sheet .catlist-row { min-height: var(--ds-touch); padding: 10px 14px; }
+.sheet .catlist-name { color: var(--ds-text-2); font-variant-numeric: tabular-nums; }
+
+/* apagar: ação destrutiva em vermelho, com a confirmação que já existia */
+.ds-scope .sheet-del {
+  justify-content: center; gap: 8px; min-height: var(--ds-touch);
+  margin-top: 24px; padding: 0; border-top: none; border-radius: var(--ds-radius-btn);
+  color: var(--ds-neg); font-family: var(--ds-font); font-size: 15px; font-weight: 600;
+}
+.ds-scope .sheet-del:hover { background: var(--ds-neg-soft); }
+.ds-scope .sheet-del:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+.ds-scope .sheet-confirm { margin-top: 24px; padding: 16px; border-radius: var(--ds-radius-inner); background: var(--ds-surface-2); border: 1px solid var(--ds-border); }
+.ds-scope .sheet-confirm p { font-size: 15px; color: var(--ds-text); margin: 0 0 12px; }
+.ds-scope .sheet-confirm-list { font-size: 13px; color: var(--ds-text-2); margin: 0 0 16px; }
+.ds-scope .sheet-confirm-list strong { color: var(--ds-text); font-weight: 600; }
+.ds-scope .sheet-confirm-btns { gap: 8px; }
+.ds-scope .sheet-btn {
+  min-height: var(--ds-touch); border-radius: var(--ds-radius-pill);
+  border: 1px solid var(--ds-border-strong); background: transparent; color: var(--ds-text);
+  font-family: var(--ds-font); font-size: 15px; font-weight: 600;
+}
+.ds-scope .sheet-btn.danger { background: var(--ds-neg); border-color: var(--ds-neg); color: var(--ds-on-accent); }
+.ds-scope .sheet-btn.danger-outline { background: transparent; border-color: var(--ds-neg); color: var(--ds-neg); }
+.ds-scope .sheet-btn:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+.ds-scope .sheet-btn:disabled { opacity: 0.45; }
+
+/* "Adicionar" (Conta / Bem / Dívida): uma lista com ícones neutros */
+.ds-scope .sheet-choice {
+  gap: 0; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-inner); overflow: hidden;
+}
+.ds-scope .sheet-choice button {
+  gap: 14px; min-height: 64px; padding: 10px 16px; border-radius: 0;
+  background: transparent; border-bottom: 1px solid var(--ds-border);
+  color: var(--ds-text); font-family: var(--ds-font); font-size: 15px; font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+}
+.ds-scope .sheet-choice button:last-child { border-bottom: none; }
+.ds-scope .sheet-choice button:hover, .ds-scope .sheet-choice button:active { background: var(--ds-surface-2); color: var(--ds-text); }
+.ds-scope .sheet-choice button:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: -2px; }
+.ds-scope .sheet-choice small { font-size: 12px; color: var(--ds-label); margin-top: 3px; }
+
+/* pares de campos: rótulos alinhados em cima e caixas em baixo, mesmo
+   quando um rótulo ocupa duas linhas (ex. "Prestação mensal (opcional)") */
+.sheet .acc-add-row { align-items: stretch; }
+.sheet .acc-add-row > div { display: flex; flex-direction: column; min-width: 0; }
+.sheet .acc-add-row > div > label { flex: 1 0 auto; }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Contas — grupo 3 (sem folhas: Nova conta no Património e a edição no
+   ecrã da conta ficam no sítio, com o mesmo padrão das folhas). Reaproveita
+   do grupo 2: .sheet-del (apagar), .ds-btn (Guardar/Cancelar) e os campos
+   .ds-scope .acc-add-row (44px, letra de 16px).
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* Nova conta: cartão de nível 1; Nome; Tipo | Moeda; Saldo inicial;
+   Cancelar | Guardar. No layout largo, os quatro campos numa linha. */
+.ds-scope .acc-add-form {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px; align-items: end;
+  padding: var(--ds-pad); border-radius: var(--ds-radius-card);
+}
+.ds-scope .acc-add-form > div:nth-of-type(n) { grid-column: auto; }
+.ds-scope .acc-add-form > div:nth-of-type(1),
+.ds-scope .acc-add-form > div:nth-of-type(4),
+.ds-scope .acc-add-form > div.acc-add-actions,
+.ds-scope .acc-add-form > div.acc-err { grid-column: 1 / -1; }
+.ds-scope .acc-add-form label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 6px; }
+.ds-scope .acc-add-form input, .ds-scope .acc-add-form select {
+  padding: 0 14px; font-family: var(--ds-font);
+  scroll-margin-bottom: 72px; /* ao focar, o browser desloca até os botões ficarem à vista */
+}
+/* quanto mais acima o campo, mais espaço até ao Guardar (Nome; Tipo e Moeda) */
+.ds-scope .acc-add-form > div:nth-of-type(1) input { scroll-margin-bottom: 220px; }
+.ds-scope .acc-add-form > div:nth-of-type(2) select,
+.ds-scope .acc-add-form > div:nth-of-type(3) select { scroll-margin-bottom: 150px; }
+.ds-scope .acc-add-form input:focus-visible, .ds-scope .acc-add-form select:focus-visible { outline: none; border-color: var(--ds-accent); box-shadow: 0 0 0 3px var(--ds-accent-soft); }
+.ds-scope .acc-add-actions { display: flex; gap: 8px; margin-top: 0; }
+.ds-scope .acc-add-actions .ds-btn { flex: 1; }
+.ds-scope .acc-add-form .acc-err { font-size: 13px; }
+@media (min-width: 1024px) {
+  .ds-scope .acc-add-form { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); padding: 24px; }
+  .ds-scope .acc-add-form > div:nth-of-type(1), .ds-scope .acc-add-form > div:nth-of-type(4) { grid-column: auto; }
+  .ds-scope .acc-add-actions { justify-content: flex-end; }
+  .ds-scope .acc-add-actions .ds-btn { flex: 0 0 auto; min-width: 140px; }
+}
+
+/* Ecrã da conta: atualizar saldo, nome/tipo/moeda e apagar */
+.ds-scope.acc-edit .card { padding: var(--ds-pad); margin-bottom: 1.25rem; }
+@media (min-width: 1024px) { .ds-scope.acc-edit .card { padding: 24px; } }
+.ds-scope.acc-edit .cl { display: block; margin-bottom: 8px; }
+/* o nome parece (e é, ao tocar) um campo de 44px */
+.ds-scope.acc-edit .an, .ds-scope.acc-edit .ani {
+  display: flex; align-items: center; width: 100%; height: var(--ds-touch); padding: 0 14px;
+  border: 1px solid var(--ds-border-strong); border-radius: var(--ds-radius-inner); background: var(--ds-surface-2);
+  color: var(--ds-text); font-family: var(--ds-font); font-size: 16px; font-weight: 400;
+}
+.ds-scope.acc-edit .an { cursor: text; }
+.ds-scope.acc-edit .an:hover { color: var(--ds-text); border-color: var(--ds-border-strong); }
+.ds-scope.acc-edit .ani:focus-visible { outline: none; border-color: var(--ds-accent); box-shadow: 0 0 0 3px var(--ds-accent-soft); }
+.ds-scope.acc-edit .acc-err { margin-top: 8px; font-size: 13px; }
+.ds-scope.acc-edit .acc-edit-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 16px; }
+.ds-scope.acc-edit .acc-edit-field { display: flex; flex-direction: column; min-width: 0; }
+.ds-scope.acc-edit :is(.atype, .acur) {
+  width: 100%; height: var(--ds-touch); padding: 0 14px;
+  border: 1px solid var(--ds-border-strong); border-radius: var(--ds-radius-inner);
+  background-color: var(--ds-surface-2); color: var(--ds-text); font-family: var(--ds-font); font-size: 16px;
+}
+.ds-scope.acc-edit :is(.atype, .acur):focus-visible { outline: none; border-color: var(--ds-accent); box-shadow: 0 0 0 3px var(--ds-accent-soft); }
+/* apagar: o botão vermelho de 44px do grupo 2 (a confirmação é a do browser) */
+.ds-scope.acc-edit .sheet-del { margin: 0 0 1.25rem; }
+/* atualizar saldo */
+.ds-scope.acc-edit .upd-open { color: var(--ds-accent); font-family: var(--ds-font); }
+.ds-scope.acc-edit .upd-hint { color: var(--ds-label); }
+.ds-scope.acc-edit .upd-card .mamt {
+  width: 100%; height: 56px; padding: 0 14px;
+  border: 1px solid var(--ds-border-strong); border-radius: var(--ds-radius-inner); background: var(--ds-surface-2);
+  color: var(--ds-text); font-family: var(--ds-font); font-weight: 300; font-variant-numeric: tabular-nums;
+}
+.ds-scope.acc-edit .upd-card .mamt:focus-visible { outline: none; border-color: var(--ds-accent); box-shadow: 0 0 0 3px var(--ds-accent-soft); }
+.ds-scope.acc-edit .upd-note { color: var(--ds-label); font-size: 12px; }
+.ds-scope.acc-edit .upd-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
+.ds-scope.acc-edit .upd-actions .ds-btn { padding: 0 18px; white-space: nowrap; }
+.ds-scope.acc-edit .upd-actions .ds-btn--secondary { flex: 0 0 auto; }
+.ds-scope.acc-edit .upd-actions .ds-btn--primary { flex: 1; }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Previsão e orçamento — grupo 4 (PrevisaoSheet, BudgetSheet + Budget).
+   Reaproveita: valor grande da nova transação (.bud-total .mamt), caixa de
+   nível 2 do grupo 2 (.prev-stat, .bud-chart), campos das folhas
+   (.bud-grid .bi), títulos .sheet .slbl e o .msave.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* texto de introdução das folhas */
+.ds-scope .sheet-intro { font-size: 13px; line-height: 1.5; color: var(--ds-text-2); text-align: center; margin: 0 0 16px; }
+
+/* Previsão: número grande e fino ao centro, gráfico, dois valores lado a lado */
+.ds-scope .prev-hero { text-align: center; margin-bottom: 12px; }
+.ds-scope .prev-hero-val {
+  font-family: var(--ds-font); font-size: 40px; font-weight: 300; line-height: 1.1;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ds-text);
+}
+.ds-scope .prev-hero-meta { font-size: 12px; color: var(--ds-label); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.ds-scope .prev-chart { position: relative; height: 160px; margin-bottom: 20px; }
+.ds-scope .prev-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.ds-scope .prev-stat { margin-bottom: 0; }
+.ds-scope .prev-stat .cl { display: block; margin-bottom: 6px; }
+
+/* Orçamento: total no campo grande (valor à direita, símbolo a seguir) */
+.ds-scope .bud-total { margin-bottom: 0; }
+.ds-scope .bud-total .mamt { flex: 1; min-width: 0; width: auto; text-align: right; }
+.ds-scope .bud-total .mamt-cur { flex: none; margin: 0; padding: 0; font-size: 18px; font-weight: 400; color: var(--ds-label); }
+
+/* orçamentos por categoria: rótulo por cima, campo de 44px com letra de 16px */
+.sheet .bud-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 12px; margin-bottom: 20px; }
+.sheet .bud-grid .bf { gap: 8px; min-width: 0; }
+.sheet .bud-grid .bl { font-size: 12px; font-weight: 500; color: var(--ds-label); }
+.sheet .bud-grid .bi { height: var(--ds-touch); font-variant-numeric: tabular-nums; }
+/* o título da grelha alinha com a margem esquerda dos campos (o .sheet .slbl geral tem 4px de recuo) */
+.sheet .slbl:has(+ .bud-grid) { margin-left: 0; margin-right: 0; }
+
+/* gráfico "Orçamento vs. real" e legenda */
+.sheet .bud-chart { border: none; margin-bottom: 0; }
+.sheet .bud-chart .cl { display: block; margin-bottom: 10px; }
+.ds-scope .leg span { font-size: 12px; color: var(--ds-text-2); gap: 6px; }
+.ds-scope .leg i { width: 10px; height: 10px; border-radius: 3px; }
+.ds-scope .leg i.leg-real { background: var(--ds-pos); }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Detalhe da conta, Por rever e Corrigir — grupo 5.
+   Reaproveita: a linha do Histórico (.txn-tr/.txn-open), os cartões e o
+   --ds-pad, o .msave e a faixa fixa do Guardar do grupo 2 (.sheet-save),
+   os campos de 44px com letra de 16px e as pílulas das Definições.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* ── Detalhe da conta ── */
+.ds-scope.acc-screen { padding-bottom: var(--fab-clearance); }
+.ds-scope.acc-screen .desktop-add-btn { margin-left: auto; }
+@media (min-width: 1024px) {
+  .ds-scope.acc-screen .desktop-add-btn {
+    background: var(--ds-accent); color: var(--ds-on-accent);
+    font-family: var(--ds-font); font-weight: 600;
+  }
+  .ds-scope.acc-screen .desktop-add-btn:hover { background: var(--ds-accent-hover); }
+  .ds-scope.acc-screen .desktop-add-btn:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+}
+
+/* cartão do Saldo: o mesmo padding dos outros cartões do ecrã (--ds-pad;
+   24px no layout largo, como todos os cartões) */
+.ds-scope.acc-screen > .card.acc-balance { padding: var(--ds-pad); margin-bottom: 1.25rem; }
+@media (min-width: 1024px) { .ds-scope.acc-screen > .card.acc-balance { padding: 24px; } }
+.ds-scope .acc-balance .cl { display: block; margin-bottom: 8px; }
+.ds-scope .acc-balance .cv { font-size: 28px; }
+.ds-scope .acc-balance-tap { cursor: pointer; }
+.ds-scope .acc-balance .bal-split { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ds-border); }
+.ds-scope .acc-balance .bal-split-row { font-size: 14px; min-height: var(--ds-touch); }
+.ds-scope .acc-balance .bal-split-lbl { color: var(--ds-text-2); }
+.ds-scope .acc-balance .bal-split-val { font-family: var(--ds-font); font-weight: 400; color: var(--ds-text); font-variant-numeric: tabular-nums; }
+.ds-scope .acc-balance .bal-split-tap { color: var(--ds-accent); cursor: pointer; }
+/* ajuste do saldo / da liquidez: campo como o do Atualizar saldo */
+.ds-scope .acc-balance .acc-adjust {
+  width: 100%; height: 56px; padding: 0 14px;
+  border: 1px solid var(--ds-border-strong); border-radius: var(--ds-radius-inner); background: var(--ds-surface-2);
+  color: var(--ds-text); font-family: var(--ds-font); font-size: 28px; font-weight: 300; font-variant-numeric: tabular-nums;
+}
+.ds-scope .acc-balance .acc-adjust--sm { height: var(--ds-touch); font-size: 18px; text-align: right; }
+.ds-scope .acc-balance .acc-adjust:focus-visible { outline: none; border-color: var(--ds-accent); box-shadow: 0 0 0 3px var(--ds-accent-soft); }
+/* por baixo do campo de ajuste, quando há saídas sem visto: o valor do campo não as inclui */
+.ds-scope .acc-balance .acc-adjust-note { margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--ds-text-2); }
+.ds-scope .acc-balance .bal-split .acc-adjust-note { margin-top: 0; text-align: right; }
+
+/* movimentos: a linha do Histórico; não abre edição, por isso não tem
+   estado de toque e o ✕ (apagar) fica sempre à direita */
+.ds-scope.acc-screen > .slbl { margin-top: 8px; }
+.ds-scope.acc-screen .tr.txn-tr { grid-template-columns: minmax(0, 1fr) 32px; gap: 4px; padding-right: 8px; align-items: center; }
+.ds-scope.acc-screen .txn-tr > .xbtn { display: flex; }
+.ds-scope.acc-screen .acc-mov { cursor: default; padding-right: 4px; }
+.ds-scope.acc-screen .acc-mov:active { background: none; }
+
+/* ── Por rever e Corrigir ── */
+.ds-scope.rev-screen { padding-bottom: var(--fab-clearance); }
+/* resumo no topo */
+.ds-scope.rev-screen .card.rev-summary { padding: var(--ds-pad); margin-bottom: 12px; gap: 16px; }
+@media (min-width: 1024px) { .ds-scope.rev-screen .card.rev-summary { padding: 24px; } }
+.ds-scope.rev-screen .rev-summary .cl { display: block; margin-bottom: 6px; }
+.ds-scope.rev-screen .rev-summary .cv { font-size: 28px; }
+.ds-scope.rev-screen .rev-summary-meta { font-size: 12px; line-height: 1.5; color: var(--ds-label); margin-top: 6px; }
+/* botões (Atualizar, Aceitar todas, Converter, Desfazer): pílulas de 44px */
+.ds-scope.rev-screen .bank-btn {
+  min-height: var(--ds-touch); padding: 0 18px; border-radius: var(--ds-radius-pill);
+  border: 1px solid var(--ds-border-strong); background: transparent; color: var(--ds-text);
+  font-family: var(--ds-font); font-size: 14px; font-weight: 500;
+}
+.ds-scope.rev-screen .bank-btn--accent { background: var(--ds-accent); border-color: var(--ds-accent); color: var(--ds-on-accent); font-weight: 600; }
+.ds-scope.rev-screen .bank-btn:disabled { opacity: 0.5; }
+.ds-scope.rev-screen .bank-btn:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+
+/* "Correções feitas / por corrigir": linha-cartão que abre o Corrigir */
+.ds-scope.rev-screen .rev-corr {
+  min-height: 52px; gap: 12px; padding: 12px 16px; margin-bottom: 12px;
+  border: 1px solid var(--ds-border); border-radius: var(--ds-radius-card); background: var(--ds-surface-1);
+  color: var(--ds-text); font-family: var(--ds-font); font-size: 14px; line-height: 1.45;
+}
+.ds-scope.rev-screen .rev-corr svg { color: var(--ds-label); }
+.ds-scope.rev-screen .rev-corr > svg:first-child { color: var(--ds-accent); }
+.ds-scope.rev-screen .rev-corr:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+.ds-scope.rev-screen .rev-corr-text { flex: 1; min-width: 0; }
+
+/* linhas: ícone, nome, conta e data, etiqueta, valor; visto à direita */
+.ds-scope.rev-screen .tbl { overflow: hidden; }
+.ds-scope.rev-screen .tr.rev-tr { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 0 12px 0 0; align-items: center; }
+.ds-scope.rev-screen .rev-open { min-height: 64px; padding: 10px 4px 10px 14px; gap: 12px; font-family: var(--ds-font); }
+.ds-scope.rev-screen button.rev-open:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: -2px; border-radius: var(--ds-radius-inner); }
+.ds-scope.rev-screen div.rev-open { cursor: default; }
+.ds-scope.rev-screen .rev-main .tn, .ds-scope.rev-screen .rev-main .tc { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-scope.rev-screen .rev-main .tc { margin-top: 2px; }
+.ds-scope.rev-screen .rev-open .ta { font-size: 15px; white-space: nowrap; }
+.ds-scope.rev-screen .rev-tag {
+  margin-top: 6px; padding: 2px 8px; border-radius: var(--ds-radius-pill);
+  background: var(--ds-surface-2); color: var(--ds-text-2); font-size: 11px; font-weight: 500;
+}
+.ds-scope.rev-screen :is(.rev-tag--matched, .rev-tag--recurring) { background: var(--ds-accent-soft); color: var(--ds-accent); }
+.ds-scope.rev-screen .rev-tag--possible { display: inline-flex; align-items: center; gap: 4px; padding-left: 6px; background: var(--ds-warn-soft); color: var(--ds-warn); }
+.ds-scope.rev-screen .rev-tag--possible svg { flex-shrink: 0; }
+.ds-scope.rev-screen .rev-tag--pending { color: var(--ds-label); }
+.ds-scope.rev-screen .rev-check {
+  width: var(--ds-touch); height: var(--ds-touch); border-radius: 50%;
+  border: 1px solid var(--ds-border-strong); background: transparent; color: var(--ds-accent);
+}
+.ds-scope.rev-screen .rev-check:hover { background: var(--ds-accent-soft); }
+.ds-scope.rev-screen .rev-check:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+/* pendentes e ignorados / correções feitas */
+.ds-scope.rev-screen .tr.rev-tr--pending { grid-template-columns: minmax(0, 1fr); padding-right: 12px; }
+.ds-scope.rev-screen .rev-pending-icon { width: 36px; color: var(--ds-label); }
+.ds-scope.rev-screen .rev-tr--pending :is(.tn, .ta) { color: var(--ds-text-2); }
+.ds-scope.rev-screen .tr.rev-tr--ignored { grid-template-columns: minmax(0, 1fr) auto; }
+.ds-scope.rev-screen .rev-tr--ignored .rev-open { grid-template-columns: minmax(0, 1fr) auto; }
+.ds-scope.rev-screen .rev-tr--ignored .tn { color: var(--ds-text-2); }
+/* no telemóvel o valor passa para baixo do nome, para o nome não cortar ao lado do Desfazer */
+@media (max-width: 540px) {
+  .ds-scope.rev-screen .rev-tr--ignored .rev-open { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .ds-scope.rev-screen .rev-tr--ignored .rev-open .ta { text-align: left; font-size: 14px; }
+  .ds-scope.rev-screen .rev-tr--ignored .bank-btn { padding: 0 14px; }
+}
+/* Pendentes / Ignorados / Desfeitas: linha de 44px que abre a lista */
+.ds-scope.rev-screen .sheet-link {
+  min-height: var(--ds-touch); margin: 16px 0 8px; padding: 0 4px; border-top: none;
+  color: var(--ds-text-2); font-family: var(--ds-font); font-size: 14px; font-weight: 500;
+}
+.ds-scope.rev-screen .sheet-link svg { color: var(--ds-label); }
+.ds-scope.rev-screen .sheet-link:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; border-radius: var(--ds-radius-inner); }
+.ds-scope.rev-screen .bank-note {
+  margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-inner);
+  background: var(--ds-surface-2); color: var(--ds-text-2); font-size: 13px; line-height: 1.5;
+}
+.ds-scope.rev-screen > .bank-note { margin-top: 16px; }
+
+/* Corrigir: cada movimento com "Agora" → "Passa a" e Converter */
+.ds-scope.corr-screen .corr-row { padding: 16px; border-bottom: 1px solid var(--ds-border); }
+.ds-scope.corr-screen .corr-row:last-child { border-bottom: none; }
+.ds-scope.corr-screen .corr-head { gap: 12px; margin-bottom: 4px; }
+.ds-scope.corr-screen .corr-head .ta { font-size: 15px; }
+.ds-scope.corr-screen .corr-lbl { margin-top: 12px; gap: 6px; font-size: 11px; font-weight: 500; letter-spacing: 0.04em; color: var(--ds-label); }
+.ds-scope.corr-screen .corr-list { color: var(--ds-text-2); font-size: 13px; line-height: 1.5; }
+.ds-scope.corr-screen .corr-after { color: var(--ds-text); font-size: 13px; line-height: 1.5; }
+.ds-scope.corr-screen .corr-actions { margin-top: 14px; }
+
+/* folha de um movimento (BottomSheet partilhada) */
+.sheet .rev-form { background: none; box-shadow: none; border-radius: 0; padding: 0; margin: 0; gap: 14px 12px; }
+.sheet .rev-form .fld input, .sheet .rev-form .fld select {
+  height: var(--ds-touch); padding: 0 14px; font-size: 16px;
+  border-radius: var(--ds-radius-inner); background-color: var(--ds-surface-2);
+  scroll-margin-bottom: 140px; /* ao focar, o campo não fica por baixo dos botões fixos */
+}
+.sheet .rev-form .fld input:focus-visible, .sheet .rev-form .fld select:focus-visible { outline: none; border-color: var(--ds-accent); box-shadow: 0 0 0 3px var(--ds-accent-soft); }
+.sheet .rev-facts {
+  gap: 6px; padding: 14px 16px; border-radius: var(--ds-radius-inner); background: var(--ds-surface-2);
+  color: var(--ds-text); font-size: 15px; font-variant-numeric: tabular-nums;
+}
+.sheet .rev-desc { font-size: 13px; line-height: 1.5; color: var(--ds-text-2); }
+/* ações fixas no fundo da folha (a folha sobe acima do teclado): Dar visto
+   a toda a largura; as outras lado a lado, ou uma por linha se não couberem */
+.sheet .rev-actions {
+  position: sticky; bottom: 0; z-index: 1;
+  flex-direction: row; flex-wrap: wrap; gap: 8px; margin-top: 4px; padding-top: 12px;
+  background: linear-gradient(to bottom, transparent 0, var(--ds-surface-1) 12px);
+}
+.sheet .rev-actions > * { flex: 1 1 auto; }
+.sheet .rev-actions > :is(.msave, .rev-warn) { flex-basis: 100%; }
+.sheet .rev-actions .msave { height: auto; min-height: 50px; margin-top: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.sheet .rev-actions :is(.rev-secondary, .rev-neutral) {
+  width: auto; height: var(--ds-touch); padding: 0 16px; border-radius: var(--ds-radius-pill);
+  border: 1px solid var(--ds-border-strong); background: transparent;
+  font-family: var(--ds-font); font-size: 15px; font-weight: 600; white-space: nowrap;
+}
+.sheet .rev-actions .rev-neutral { color: var(--ds-text); }
+.sheet .rev-actions .rev-secondary { color: var(--ds-neg); border-color: color-mix(in oklab, var(--ds-neg) 45%, transparent); }
+.sheet .rev-actions .rev-secondary:hover { background: var(--ds-neg-soft); }
+.sheet .rev-actions :is(.rev-secondary, .rev-neutral):focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+.sheet .rev-warn { display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px; border-radius: var(--ds-radius-inner); background: var(--ds-warn-soft); color: var(--ds-warn); font-size: 13px; line-height: 1.5; }
+.sheet .rev-warn svg { flex-shrink: 0; margin-top: 2px; }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Revisão final: áreas de toque e títulos (só apresentação)
+   ───────────────────────────────────────────────────────────────────────── */
+/* separadores do topo (Disponível, Património, Investimentos): o aspeto fica,
+   a área de toque cresce na vertical até ≥ 44px */
+.page-tabs button { position: relative; }
+.page-tabs button::before { content: ''; position: absolute; inset: -9px 0; }
+
+/* cartão da revisão: "Atualizado a…" numa linha e seta ao centro. Até 540px
+   o Atualizar passa para baixo do texto, como no layout largo */
+.ds-scope .rev-card-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-scope .rev-card-chev { align-self: center; }
+@media (max-width: 540px) {
+  .ds-scope .card.rev-card { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 16px 16px; }
+  .ds-scope .rev-card-sync { align-self: stretch; justify-content: center; }
+}
+
+/* Corrigir, até 540px: título inteiro e Desfazer por baixo, a toda a largura */
+@media (max-width: 540px) {
+  .ds-scope.corr-screen .tr.rev-tr--ignored { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 14px 12px 0; }
+  .ds-scope.corr-screen .rev-tr--ignored .rev-main .tn { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  .ds-scope.corr-screen .rev-tr--ignored > .bank-btn { width: auto; min-height: var(--ds-touch); margin-left: 14px; justify-content: center; }
+}
