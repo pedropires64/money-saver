@@ -1,4 +1,4 @@
-[![CI](https://github.com/pedropires64/moneysaver/actions/workflows/ci.yml/badge.svg)](https://github.com/pedropires64/moneysaver/actions/workflows/ci.yml)
+[![CI](https://github.com/pedropires64/money-saver/actions/workflows/ci.yml/badge.svg)](https://github.com/pedropires64/money-saver/actions/workflows/ci.yml)
 
 # Money Saver
 
